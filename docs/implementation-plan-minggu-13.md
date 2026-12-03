@@ -12,12 +12,12 @@
 ## 1. Ringkasan Eksekutif & Sasaran Modul
 Modul Minggu 13 memiliki dua sasaran utama:
 1. **Optimasi Model ML Klasik (Tahap *Optimization*):** Meningkatkan performa model Baseline dan Advanced melalui *hyperparameter tuning* berbasis *Cross-Validation* serta menerapkan kontrol *overfitting* yang ketat—terutama untuk mengatasi ketertinggalan skor awal XGBoost (`82,22%`) terhadap Baseline (`84,14%`).
-2. **Desain & Uji Jalan Deep Learning (Model 3 — IndoBERT):** Merancang arsitektur Transfer Learning (`indobenchmark/indobert-base-p1`), menyiapkan *preprocessing* tokenisasi khusus Transformer, mendokumentasikan jumlah parameter (`model.summary()`), dan menjalankan *sanity check* training awal untuk memastikan *loss* menurun tanpa *error*.
+2. **Fine-Tuning Deep Learning (Model 3 — IndoBERT):** Menyiapkan tokenisasi Transformer, menguji learning rate, memilih checkpoint berdasarkan Macro F1 validation, dan mengevaluasi performa tanpa menggunakan test set.
 
 > [!IMPORTANT]
 > **Protokol Integritas Data & Hardware:**
 > 1. **Test Set Tetap Disegel:** Seluruh *Grid/Random Search* hanya menggunakan *Stratified Cross-Validation* pada `data/processed/train.csv` (9.105 baris) dan evaluasi pada `data/processed/val.csv` (1.951 baris). File `test.csv` **DILARANG** disentuh.
-> 2. **Strategi Komputasi CPU vs GPU:** Perangkat lokal menggunakan PyTorch CPU (`CUDA = False`). Tuning scikit-learn/XGBoost dapat dijalankan langsung di CPU lokal, sedangkan *sanity check* IndoBERT di lokal dijalankan pada *mini-subset* (1 epoch, mis. 500–1.000 sampel) atau via **Google Colab (GPU T4)** untuk eksekusi penuh.
+> 2. **Strategi Komputasi:** Tuning scikit-learn/XGBoost dijalankan di CPU lokal, sedangkan fine-tuning IndoBERT menggunakan **Google Colab (GPU T4)**.
 
 ---
 
@@ -26,8 +26,8 @@ Modul Minggu 13 memiliki dua sasaran utama:
 | Komponen Deliverable | Anggota Penanggung Jawab (*Lead*) | Rekan Kolaborator (*Reviewer*) | Artefak Luaran |
 | :--- | :--- | :--- | :--- |
 | **Tuning Model 1 (Baseline ML)** | **Ardhana Syah Hidayat (244311037)** | Muhammad Adam Al-Kidri | `notebooks/04_tuning_baseline_ml.ipynb` |
-| **Desain & Sanity Check DL (Model 3)** | **Ardhana Syah Hidayat (244311037)** | Muhammad Adam Al-Kidri | `notebooks/04_deep_learning_design.ipynb` |
-| **Bab 6.3.1–6.3.3 & 6.3.5 (Laporan DL)** | **Ardhana Syah Hidayat (244311037)** | Muhammad Adam Al-Kidri | `docs/bab6-model-design.md` (Bagian 6.3) |
+| **Fine-tuning & Evaluasi DL (Model 3)** | **Ardhana Syah Hidayat (244311037)** | Muhammad Adam Al-Kidri | `notebooks/05_tuning_indobert_dl.ipynb` |
+| **Bab 6.5.1–6.5.5 (Laporan DL)** | **Ardhana Syah Hidayat (244311037)** | Muhammad Adam Al-Kidri | `docs/bab6-tuning-and-dl-design.md` (Bagian C) |
 | **Tuning Model 2 (Advanced XGBoost)** | **Muhammad Adam Al-Kidri (244311050)** | Ardhana Syah Hidayat | `notebooks/04_tuning_advanced_ml.ipynb` |
 | **Bab 6.2.4–6.2.5 (Tuning & Overfitting)** | **Muhammad Adam Al-Kidri (244311050)** | Ardhana Syah Hidayat | `docs/bab6-model-design.md` (Bagian 6.2.4–6.2.5) |
 | **Verifikasi Akhir & Sinkronisasi Metrik** | **Ardhana & Muhammad Adam (Bersama)** | Dosen Pengampu / Asisten | `results/metrics_summary.csv` & Checklist |
@@ -43,9 +43,9 @@ flowchart TD
 
     subgraph Track1 ["Track 1: Ardhana Syah Hidayat"]
         TuneBase["04_tuning_baseline_ml.ipynb<br/>CV Pipeline TF-IDF + LogReg + Threshold"]
-        DLDesign["04_deep_learning_design.ipynb<br/>IndoBERT Tokenizer (max_len=128) + model.summary()"]
-        DLSanity["Sanity Check Training Awal:<br/>Loss Menurun & Bebas Error"]
-        Bab63["Laporan Bab 6.3.1 - 6.3.3 & 6.3.5"]
+        DLDesign["05_tuning_indobert_dl.ipynb<br/>Fine-tuning IndoBERT (max_len=128)"]
+        DLResult["Evaluasi IndoBERT:<br/>Metrik Validation & Threshold"]
+        Bab65["Laporan Bab 6.5.1 - 6.5.5"]
     end
 
     subgraph Track2 ["Track 2: Muhammad Adam Al-Kidri"]
@@ -57,7 +57,7 @@ flowchart TD
 
     DataTrain --> TuneBase
     DataVal --> TuneBase
-    DataTrain --> DLDesign --> DLSanity --> Bab63
+    DataTrain --> DLDesign --> DLResult --> Bab65
     DataVal --> DLDesign
 
     DataTrain --> SearchXGB --> FixBottleneck --> OverfitCtrl --> Bab624
@@ -65,13 +65,13 @@ flowchart TD
 
     TuneBase --> Summary["Update results/metrics_summary.csv & Commit"]
     OverfitCtrl --> Summary
-    DLSanity --> Summary
+    DLResult --> Summary
 ```
 
 ---
 
 ### Track 1: Anggota 1 — Ardhana Syah Hidayat (244311037)
-**Fokus:** Optimasi cepat pada *Baseline* dan pembangunan fondasi arsitektur *Deep Learning* (IndoBERT).
+**Fokus:** Optimasi *Baseline* dan fine-tuning/evaluasi model Deep Learning IndoBERT.
 
 #### A. Tuning Baseline (`notebooks/04_tuning_baseline_ml.ipynb`)
 1. **Pipeline Search Space (5-Fold Stratified CV pada `train.csv`):**
@@ -84,20 +84,20 @@ flowchart TD
    * Menguji ambang batas probabilitas $\tau \in [0.30, 0.70]$ untuk mencari titik optimal antara **Macro F1-Score** dan **Precision Kelas 1** ($\ge 85\%$).
 3. **Output:** Tabel perbandingan Baseline sebelum vs sesudah tuning dan penyimpanan metrik ke `results/baseline_tuned_val_metrics.json`.
 
-#### B. Desain & Sanity Check Deep Learning (`notebooks/04_deep_learning_design.ipynb`)
-1. **Bab 6.3.1 (Pemilihan Jenis DL):**
+#### B. Fine-Tuning Deep Learning (`notebooks/05_tuning_indobert_dl.ipynb`)
+1. **Bab 6.5.1 (Pemilihan Model):**
    * Memilih **Transfer Learning — IndoBERT** (`indobenchmark/indobert-base-p1`).
    * Alasan: Mampu menangkap konteks dua arah (*bidirectional context*), negasi, dan sarkasme politik bahasa Indonesia yang gagal ditangkap oleh model berbasis frekuensi kata (TF-IDF).
-2. **Bab 6.3.2 (Arsitektur, Inductive Bias & `model.summary()`):**
+2. **Bab 6.5.2 (Arsitektur, Inductive Bias & ringkasan parameter):**
    * Menjelaskan struktur 12 layer *Transformer Encoder*, 12 *attention heads*, `hidden_size=768`, dan *classification head* linier (`768 -> 2`).
    * Menjelaskan **Inductive Bias**: *Self-Attention* (ketergantungan jarak jauh antar kata), *Positional Encoding* (urutan kata bermakna), dan *Pre-trained Indonesian Language Prior*.
    * Menampilkan ringkasan parameter eksplisit (`total parameters` ±124,4 juta dan `trainable parameters` per komponen layer) sebagai padanan `model.summary()` di PyTorch.
-3. **Bab 6.3.3 (Preprocessing Khusus DL):**
+3. **Bab 6.5.3 (Tokenisasi Khusus DL):**
    * Input menggunakan kolom **`text_clean_contextual`** (kata negasi utuh).
    * Tokenisasi via `AutoTokenizer.from_pretrained('indobenchmark/indobert-base-p1')` dengan `max_length=128`, `padding='max_length'`, `truncation=True` $\rightarrow$ menghasilkan tensor `input_ids` dan `attention_mask` berdimensi `(batch_size, 128)`.
-4. **Bab 6.3.5 (Training Awal / *Sanity Check*):**
-   * Optimizer `AdamW(lr=2e-5, weight_decay=0.01)` dan `CrossEntropyLoss`.
-   * Menjalankan **sanity check** (misal: 1–2 epoch pada subset 500–1.000 sampel di CPU, atau *full train* di Google Colab T4) dan memplot kurva **training loss per step/epoch** untuk membuktikan *loss* konsisten menurun dan tidak ada *runtime error*.
+4. **Bab 6.5.4–6.5.5 (Fine-Tuning & Evaluasi):**
+   * Membandingkan *learning rate* `2e-5` dan `3e-5` selama maksimum 4 epoch, dengan `AdamW(weight_decay=0.01)`, pembobotan kelas, *warmup*, dan *gradient clipping*.
+   * Memilih checkpoint berdasarkan Macro F1 validation, mengevaluasi threshold default dan alternatif, serta menyimpan metrik validation.
 
 ---
 
@@ -142,11 +142,11 @@ Sesi 1: Tuning ML Klasik (Est. 2–3 jam)
 
 Sesi 2: Kontrol Overfitting & Desain Deep Learning (Est. 2–3 jam)
 ├── Adam    : Plot learning curve Train vs Val + early stopping + Bab 6.2.4–6.2.5
-├── Ardhana : Setup tokenizer + arsitektur IndoBERT + model.summary() + sanity check loss
-└── Target  : `04_deep_learning_design.ipynb` berjalan end-to-end dengan loss menurun
+├── Ardhana : Uji learning rate IndoBERT, evaluasi validation, dan ekspor metrik
+└── Target  : `05_tuning_indobert_dl.ipynb` memuat alur fine-tuning dan evaluasi IndoBERT di Colab T4
 
 Sesi 3: Integrasi Dokumentasi & Commit (Est. 1 jam)
-├── Bersama : Melengkapi `docs/bab6-model-design.md` (Bab 6.2.4–6.2.5 & 6.3.1–6.3.5)
+├── Bersama : Melengkapi laporan Bab 6.2.4–6.2.5 dan Bab 6.5.1–6.5.5
 ├── Bersama : Verifikasi seluruh checklist `docs/tuning-model.md`
 └── Bersama : Commit ketiga notebook (`04_*`) ke branch masing-masing / main
 ```
@@ -158,7 +158,7 @@ Sesi 3: Integrasi Dokumentasi & Commit (Est. 1 jam)
 - [x] **No Test Leakage:** Seluruh *tuning* dan *early stopping* hanya memakai Train/CV dan `val.csv` (`test.csv` tetap disegel).
 - [x] **Bab 6.2.4 Lengkap:** *Search space*, *best parameters*, dan tabel perbandingan skor sebelum vs sesudah tuning tercatat.
 - [x] **Bab 6.2.5 Lengkap:** Kontrol *overfitting* dijelaskan dan dibuktikan lewat perbandingan skor *Train vs Validation* serta kurva *early stopping*.
-- [x] **Syarat Arsitektur DL Terpenuhi:** Bi-LSTM (`2` layer bidirectional RNN $\ge$ syarat minimum 1 layer) dijelaskan alasan, *inductive bias*, dan input *preprocessing*-nya (`MAX_LEN=80`).
-- [x] **`model.summary()` Tersimpan:** Ringkasan struktur layer dan jumlah parameter (2.005.378 parameter) tercatat jelas di output `04_deep_learning_design.ipynb`.
-- [x] **Sanity Check Berhasil:** Training awal berjalan tanpa error dan grafik/log menunjukkan nilai *loss* menurun (`0,5944` -> `0,3729`).
-- [x] **Commit Lengkap:** Notebook `04_tuning_baseline_ml.ipynb`, `04_tuning_advanced_ml.ipynb`, dan `04_deep_learning_design.ipynb` ter-commit rapi ke Git.
+- [x] **Arsitektur DL Ditentukan:** IndoBERT (`indobenchmark/indobert-base-p1`) dengan 12 encoder, 12 attention heads, dan `hidden_size=768` digunakan sebagai satu-satunya model Deep Learning.
+- [x] **Ringkasan Model Tersedia:** Notebook menghitung jumlah parameter IndoBERT (124.442.882 total dan trainable).
+- [x] **Fine-tuning dan Evaluasi Validation:** Notebook menguji learning rate `2e-5` dan `3e-5`, memilih checkpoint berdasarkan Macro F1 validation, dan menyimpan metrik.
+- [x] **Artefak Model DL:** Notebook `05_tuning_indobert_dl.ipynb` dan metrik validation `results/dl_indobert_val_metrics.json` tersedia.

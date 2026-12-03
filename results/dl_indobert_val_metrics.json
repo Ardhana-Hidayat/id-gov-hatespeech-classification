@@ -1,0 +1,20 @@
+{
+    "model_name": "Deep Learning: IndoBERT (indobenchmark/indobert-base-p1)",
+    "best_lr": 3e-05,
+    "total_params": 124442882,
+    "trainable_params": 124442882,
+    "val_samples": 1951,
+    "macro_f1": 0.8788,
+    "precision_hs": 0.8442,
+    "recall_hs": 0.8811,
+    "f1_hs": 0.8622,
+    "roc_auc": 0.9443,
+    "pr_auc": 0.925,
+    "confusion_matrix": {
+        "tn": 993,
+        "fp": 134,
+        "fn": 98,
+        "tp": 726
+    },
+    "training_seconds": 322.15
+}

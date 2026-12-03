@@ -6,7 +6,7 @@
 
 Seluruh angka pada dokumen ini berasal dari eksekusi notebook:
 - `notebooks/04_tuning_baseline_ml.ipynb` (PIC: Ardhana Syah Hidayat)
-- `notebooks/04_deep_learning_design.ipynb` (PIC: Ardhana Syah Hidayat)
+- `notebooks/05_tuning_indobert_dl.ipynb` (PIC: Ardhana Syah Hidayat)
 - `notebooks/04_tuning_advanced_ml.ipynb` (PIC: Muhammad Adam Al-Kidri — *Menunggu Track 2*)
 
 > [!IMPORTANT]
@@ -145,46 +145,36 @@ Pada konfigurasi 206 fitur padat:
 
 ---
 
-## BAGIAN C — BAB 6.3: DESAIN MODEL 3 — DEEP LEARNING (BI-LSTM)
+## BAGIAN C — BAB 6.5: MODEL 3 DEEP LEARNING — FINE-TUNING INDOBERT
 *Penanggung Jawab (PIC): Ardhana Syah Hidayat (244311037)*
 
-### 6.3.1 Pemilihan Jenis Deep Learning & Alasan
-- **Jenis DL Terpilih:** **Recurrent Neural Network — 2-Layer Bidirectional LSTM (Bi-LSTM)** *(sesuai alternatif resmi pada proposal `docs/pengajuan-ide.md` dan `README.md`; opsi Transfer Learning IndoBERT dicadangkan untuk eksekusi GPU Cloud).*
-- **Alasan Pemilihan Berdasarkan Karakteristik Data:**
-  1. **Urutan Kata & Negasi:** Berbeda dari TF-IDF (*bag-of-words*), Bi-LSTM memproses sekuens token berurutan sehingga membedakan kalimat seperti *"tidak pantas menghina"* vs *"pantas dihina"*.
-  2. **Konteks Dua Arah:** Pembacaan kiri-ke-kanan ($\rightarrow$) dan kanan-ke-kiri ($\leftarrow$) memperkaya representasi kata dengan konteks sebelum dan sesudahnya.
-  3. **Kelayakan Komputasi:** Arsitektur ±2 juta parameter berjalan cepat dan stabil di CPU lokal tanpa memerlukan unduhan bobot eksternal berukuran besar.
+### 6.5.1 Pemilihan Model
+Model Deep Learning yang digunakan adalah **IndoBERT** (`indobenchmark/indobert-base-p1`) melalui *fine-tuning* untuk klasifikasi biner. Model bahasa pralatih Indonesia ini dipilih karena representasi kontekstual dan *self-attention* dua arahnya dapat mempertimbangkan konteks kata, termasuk negasi dan variasi susunan kalimat media sosial. IndoBERT menjadi satu-satunya arsitektur Deep Learning dalam eksperimen.
 
-### 6.3.2 Desain Arsitektur, Inductive Bias, & `model.summary()`
+### 6.5.2 Arsitektur dan Parameter
+Model menggunakan 12 *Transformer Encoder layers*, 12 *attention heads*, `hidden_size=768`, serta *sequence-classification head* dengan 2 label (`Non-HS` dan `Hate Speech`). Notebook menghitung **124.442.882 total parameter**, seluruhnya dapat dilatih (*trainable*). Klasifikasi memanfaatkan representasi kontekstual keluaran IndoBERT.
 
-**Struktur Layer (`BiLSTMClassifier`):**
-1. **Input:** Sekuens indeks integer `MAX_LEN = 80`.
-2. **Embedding Layer:** `nn.Embedding(10000, 128, padding_idx=0)` + `Dropout(0.3)`.
-3. **2-Layer Bidirectional LSTM:** `hidden_dim=128` per arah ($2 \times 128 = 256$ fitur kontekstual per langkah waktu), `dropout=0.3` *(memenuhi syarat minimum $\ge 1$ layer RNN)*.
-4. **Dual Global Pooling:** `MeanPool(256)` + `MaxPool(256)` $\rightarrow$ vektor kalimat **512 dimensi**.
-5. **Classification Head (MLP):** `Linear(512 -> 128)` $\rightarrow$ `ReLU` $\rightarrow$ `Dropout(0.3)` $\rightarrow$ `Linear(128 -> 2)`.
+### 6.5.3 Tokenisasi dan Pencegahan Leakage
+- Input berasal dari `text_clean_contextual`, dengan kata negasi dipertahankan.
+- Tokenizer yang sesuai dengan `indobenchmark/indobert-base-p1` menghasilkan `input_ids` dan `attention_mask`.
+- Panjang input maksimum `128`, dengan padding dan truncation.
+- Kosakata tokenizer berasal dari model pralatih; pelatihan menggunakan `train.csv` dan pemilihan checkpoint/evaluasi menggunakan `val.csv`. `test.csv` tidak dimuat oleh notebook.
 
-**Ringkasan Parameter (`model.summary()`):**
-* **Total Parameters:** `2,005,378`
-* **Trainable Parameters:** `2,005,378`
+### 6.5.4 Strategi Fine-Tuning
+Notebook membandingkan *learning rate* `2e-5` dan `3e-5` selama maksimum 4 epoch. Konfigurasi menggunakan `AdamW(weight_decay=0.01)`, *linear warmup* 10% dari total langkah, *class-weighted Cross Entropy*, *gradient clipping* `max_norm=1.0`, serta mixed precision bila GPU CUDA tersedia. Checkpoint dipilih berdasarkan **Validation Macro F1**. Hasil yang tercatat memilih `learning rate = 3e-5`.
 
-**Inductive Bias Arsitektur:**
-1. *Sequential Order & Gated Recurrence:* Urutan token menentukan makna kalimat dan gerbang memori menyaring dependensi jangka panjang-pendek.
-2. *Bidirectional Symmetry:* Makna kata ditentukan oleh konteks kiri dan kanan secara bersamaan.
-3. *Translation Invariance via Pooling:* Sinyal frasa ujaran kebencian tetap terdeteksi terlepas dari posisinya di awal, tengah, atau akhir cuitan.
+### 6.5.5 Hasil Evaluasi pada Validation Set
+Metrik berikut menggunakan threshold default `0,50` pada **1.951 sampel validation**:
 
-### 6.3.3 Preprocessing Khusus Deep Learning
-* **Varian Teks:** `text_clean_contextual` (kata negasi *tidak, bukan, jangan* tetap utuh).
-* **Vocabulary:** 10.000 token teratas dibangun **hanya dari Training Set** (`<PAD>=0`, `<UNK>=1`).
-* **Input Shape & Padding:** `MAX_LEN = 80` (panjang maksimum korpus adalah 52 kata sehingga tidak memotong kalimat), *batch size* `64` $\rightarrow$ tensor `(64, 80)`.
+| Metrik | Nilai | Interpretasi |
+| :--- | :---: | :--- |
+| **Macro F1** | **0,8788** | Melampaui target proyek `0,85` |
+| **Precision HS** | 0,8442 | Belum mencapai target etis `0,85` pada threshold default |
+| **Recall HS** | **0,8811** | Menangkap sebagian besar contoh HS pada validation |
+| **F1 HS** | 0,8622 | Keseimbangan precision-recall kelas HS |
+| **ROC-AUC** | **0,9443** | Melampaui target proyek `0,88` |
+| **PR-AUC** | **0,9250** | Kualitas ranking kelas positif pada kurva precision-recall |
 
-### 6.3.5 Hasil Training Awal (*Sanity Check* 3 Epoch)
-* **Optimizer:** `Adam(lr=1e-3, weight_decay=1e-5)` dengan *gradient clipping* (`max_norm=1.0`) dan `CrossEntropyLoss`.
+**Confusion matrix** pada threshold `0,50`: TN = 993, FP = 134, FN = 98, TP = 726. Dengan demikian, terdapat 134 contoh Non-HS yang salah diprediksi sebagai HS dan 98 contoh HS yang terlewat. Notebook menyediakan evaluasi beberapa threshold, tetapi ringkasan hasil yang tersimpan belum mencatat threshold alternatif terpilih; oleh karena itu angka di atas dilaporkan pada threshold default dan target precision belum dinyatakan tercapai.
 
-| Epoch | Train Loss | Validation Loss | Val Macro F1 | Val ROC-AUC | Status |
-| :---: | :---: | :---: | :---: | :---: | :--- |
-| **1** | 0,5944 | 0,4742 | 0,7675 | 0,8516 | Loss mulai turun |
-| **2** | 0,4540 | 0,4028 | 0,8152 | 0,8947 | Konvergensi membaik pesat |
-| **3** | **0,3729** | **0,3923** | **0,8287** | **0,9083** | **Loss turun konsisten, bebas error** |
-
-*Kesimpulan Sanity Check:* Pipeline Deep Learning terbukti berjalan *end-to-end* tanpa error, *Train Loss* turun dari `0,5944` ke `0,3729`, dan *Validation Loss* turun dari `0,4742` ke `0,3923` hanya dalam 3 *epoch* awal.
+**Kesimpulan Model 3:** IndoBERT memberikan Macro F1 validation tertinggi di antara model yang tercatat (`0,8788`) dan menunjukkan kemampuan pemisahan yang kuat. Hasil tersebut masih merupakan evaluasi validation, bukan estimasi final generalisasi. Test set tetap disegel untuk evaluasi akhir setelah pemilihan model dan kebijakan threshold ditetapkan.

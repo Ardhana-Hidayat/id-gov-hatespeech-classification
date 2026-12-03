@@ -64,7 +64,7 @@ Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuan
 | :--- | :--- | :--- | :--- |
 | **1. Baseline** | **Logistic Regression** | Vektor **TF-IDF** (*Unigram & Bigram*, `max_features=5000`) | Menetapkan batas bawah (*benchmark*) performa klasifikasi linier dan menganalisis bobot kata kunci utama. |
 | **2. Advanced** | **XGBoost Classifier** | Komponen **TruncatedSVD (TF-IDF)** + *Engineered Features* (rasio huruf kapital, panjang teks, kepadatan tanda baca/kata kasar) | Menguji kemampuan algoritma *gradient boosting* dalam menangkap interaksi non-linier antara gaya penulisan dan fitur leksikal. |
-| **3. Deep Learning** | **IndoBERT (`indobert-base-p1`) / Bi-LSTM** | Sekuens *Token IDs* & *Attention Mask* | Memanfaatkan arsitektur *Transformer pre-trained* bahasa Indonesia untuk memahami konteks kalimat dua arah dan sarkasme/implisit. |
+| **3. Deep Learning** | **Fine-tuning IndoBERT (`indobenchmark/indobert-base-p1`)** | `input_ids` & `attention_mask` hasil tokenisasi `text_clean_contextual` | Memanfaatkan konteks dua arah Transformer pralatih bahasa Indonesia untuk klasifikasi ujaran kebencian. Model dievaluasi pada validation set; test set tetap disegel. |
 
 ---
 
@@ -81,9 +81,11 @@ Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuan
 ├── notebooks/                         # Jupyter Notebook eksperimen
 │   ├── 01_learning_problem_eda.ipynb  # Bab 4: profil data, kondisi data, 5 visualisasi EDA
 │   ├── 02_data_preparation.ipynb      # Bab 5: cleaning, feature engineering, split, transformasi
-│   ├── 03_baseline_logreg_tfidf.ipynb # (Minggu 3) Baseline: TF-IDF + Logistic Regression
-│   ├── 04_advanced_xgboost.ipynb      # (Minggu 4) Advanced: SVD + fitur linguistik + XGBoost
-│   └── 05_dl_indobert_finetuning.ipynb# (Minggu 5) Deep Learning: Fine-tuning IndoBERT
+│   ├── 03_model_design_baseline_ml.ipynb   # Baseline: TF-IDF + Logistic Regression
+│   ├── 03_model_design_advanced_ml.ipynb   # Advanced: SVD + fitur gaya + XGBoost
+│   ├── 04_tuning_baseline_ml.ipynb         # Tuning baseline
+│   ├── 04_tuning_advanced_ml.ipynb         # Tuning XGBoost
+│   └── 05_tuning_indobert_dl.ipynb         # Fine-tuning IndoBERT di Google Colab T4
 ├── src/
 │   └── check_data_preparation.py      # Cek artefak split: baris, kebocoran teks, hash test set
 ├── .gitignore                         # Mengabaikan dataset, model weights, dan cache

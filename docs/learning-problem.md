@@ -13,7 +13,7 @@ Moderasi konten secara manual oleh manusia tidak mampu mengimbangi kecepatan dan
 
 ### 1.2 Rumusan Masalah (Problem Statements)
 1. Bagaimana merancang tahapan prapemrosesan teks bahasa Indonesia (termasuk normalisasi kata tidak baku/*slang*) dan ekstraksi fitur agar mampu merepresentasikan karakteristik ujaran kebencian pada wacana publik dan pemerintahan?
-2. Bagaimana perbandingan performa klasifikasi antara model *Baseline* (*Logistic Regression* + TF-IDF), model *Advanced* (*XGBoost* dengan fitur linguistik), dan model *Deep Learning* (*IndoBERT* / *Bi-LSTM*) dalam mendeteksi ujaran kebencian?
+2. Bagaimana perbandingan performa klasifikasi antara model *Baseline* (*Logistic Regression* + TF-IDF), model *Advanced* (*XGBoost* dengan fitur linguistik), dan model *Deep Learning* (*fine-tuning* IndoBERT) dalam mendeteksi ujaran kebencian?
 3. Bagaimana meminimalkan tingkat kesalahan *False Positive* pada model terbaik agar opini kritis masyarakat terhadap kebijakan pemerintah tidak salah diklasifikasikan sebagai ujaran kebencian?
 
 ### 1.3 Tujuan Terukur (Goals)
@@ -58,7 +58,7 @@ Penelitian ini menggunakan **Indonesian Abusive and Hate Speech Twitter Text Dat
    * **Alasan Pemilihan:** Memberikan tolok ukur dasar (*linear benchmark*) yang cepat dan transparan. Penggunaan bobot *Inverse Document Frequency* memungkinkan kita menginspeksi kata atau frasa spesifik apa yang memiliki koefisien paling kuat terhadap kelas ujaran kebencian.
 2. **Model 2 — Advanced: XGBoost Classifier dengan Fitur Gabungan (TF-IDF SVD + Linguistic Features)**
    * **Alasan Pemilihan:** Mengatasi keterbatasan model linier dengan menangkap interaksi non-linier antar fitur. Selain reduksi dimensi teks (TruncatedSVD dari TF-IDF), ditambahkan fitur rekayasa perilaku penulisan seperti rasio huruf kapital (*shouting indicator*), jumlah tanda seru, panjang teks, dan proporsi kata kasar.
-3. **Model 3 — Deep Learning: Transfer Learning dengan IndoBERT (atau Bidirectional LSTM)**
+3. **Model 3 — Deep Learning: Fine-tuning IndoBERT**
    * **Alasan Pemilihan:** Kata yang sama dalam bahasa Indonesia dapat bermakna kritik wajar atau ujaran kebencian tergantung pada konteks kalimatnya. Arsitektur Transformer **IndoBERT** (`indobenchmark/indobert-base-p1`) dipilih karena mekanisme *self-attention*-nya mampu memahami hubungan kontekstual antar kata secara utuh dan menangani variasi struktur kalimat di media sosial Indonesia.
 
 ---

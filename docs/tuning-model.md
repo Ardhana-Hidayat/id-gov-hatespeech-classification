@@ -7,11 +7,11 @@
 2. Tulis kontrol overfitting pada model advanced (Bab 6.2.5).
 3. Commit notebook `04_tuning_baseline_ml`. 
 4. Commit notebook `04_tuning_advanced_ml`.
-5. **Desain Model 3 (DL):** pilih jenis DL sesuai data (MLP/CNN/Transfer Learning/LSTM/dll.), centang jenisnya, jelaskan alasan (Bab 6.3.1). 
-6. Rancang arsitektur: layer, jumlah unit/filter, inductive bias arsitektur, jumlah parameter (Bab 6.3.2). 
-7. Siapkan preprocessing khusus DL: input shape, normalisasi, augmentasi (Bab 6.3.3). 
-8. Implementasi dan jalankan training pertama (sanity check: loss turun, tidak error) (Bab 6.3.5).
-7. Commit notebook `04_deep_learning_design` (versi awal).
+5. **Desain Model 3 (DL):** gunakan *fine-tuning* IndoBERT (`indobenchmark/indobert-base-p1`) dan jelaskan alasan pemilihan (Bab 6.5.1).
+6. Dokumentasikan arsitektur, *inductive bias*, dan jumlah parameter model (Bab 6.5.2).
+7. Siapkan tokenisasi khusus DL: `input_ids`, `attention_mask`, padding, dan truncation (Bab 6.5.3).
+8. Jalankan fine-tuning, pilih checkpoint berdasarkan Macro F1 validation, dan laporkan metrik pada validation set (Bab 6.5.4–6.5.5).
+7. Simpan notebook fine-tuning IndoBERT `05_tuning_indobert_dl.ipynb` beserta metrik validation.
 
 **Deliverable:**
 - Model 2 hasil tuning
