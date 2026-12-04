@@ -1,0 +1,7 @@
+model,subgroup,n,macro_f1,precision_hs,recall_hs
+Baseline,is_gov=1,631,0.8609,0.8479,0.9268
+Baseline,is_gov=0,1321,0.8005,0.7636,0.7149
+Advanced,is_gov=1,631,0.834,0.852,0.8592
+Advanced,is_gov=0,1321,0.8065,0.771,0.7234
+IndoBERT,is_gov=1,631,0.8896,0.8847,0.9296
+IndoBERT,is_gov=0,1321,0.8603,0.8311,0.8064

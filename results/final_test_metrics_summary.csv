@@ -1,0 +1,4 @@
+model,accuracy,macro_f1,precision_hs,recall_hs,f1_hs,roc_auc,pr_auc,tn,fp,fn,tp
+Baseline LogReg + TF-IDF,0.8345,0.8306,0.8031,0.8061,0.8046,0.9147,0.8905,964,163,160,665
+Advanced XGBoost + SVD,0.8289,0.8239,0.8073,0.7818,0.7943,0.9095,0.8936,973,154,180,645
+Deep Learning IndoBERT,0.8791,0.8762,0.8552,0.8594,0.8573,0.942,0.9121,1007,120,116,709

@@ -2,7 +2,7 @@
 
 ![SDG 16](https://img.shields.io/badge/UN_SDG-16.10_Peace,_Justice_&_Strong_Institutions-00689D?style=for-the-badge)
 ![Task](https://img.shields.io/badge/Task-Indonesian_NLP_Text_Classification-blue?style=for-the-badge)
-![Status](https://img.shields.io/badge/Checkpoint_2-Data_Preparation-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Final_Report-success?style=for-the-badge)
 
 Repository ini berisi dokumentasi, alur prapemrosesan bahasa alami (*Natural Language Processing*), dan eksperimen pemodelan untuk mengklasifikasikan ujaran kebencian (*hate speech*) pada diskursus informasi pemerintahan Indonesia di media sosial. Proyek ini dikembangkan guna mendukung ruang demokrasi digital yang sehat dan inklusif sesuai target **Sustainable Development Goals (SDG) 16**.
 
@@ -20,6 +20,7 @@ Dokumen pengajuan ide, proposal awal, serta hasil *data understanding* dan *data
 1. 📄 **[Lampiran B: Formulir Pengajuan Ide](./docs/pengajuan-ide.md)**
 2. 📑 **[Proposal Singkat (Bab 1 – Bab 3 Versi Awal)](./docs/learning-problem.md)**
 3. 📊 **[Bab 4 – 5: Data Understanding & Data Preparation](./docs/bab4-bab5-data-preparation.md)**
+4. 📘 **[Laporan Akhir EAS (L-M-O-P)](./EAS_Laporan_Proyek_ML_LMOP.md)** — hasil evaluasi final pada test set, perbandingan tiga model, error analysis, dan kesimpulan.
 
 ---
 
@@ -54,17 +55,31 @@ Proyek ini menggunakan dataset publik berbahasa Indonesia yang telah tervalidasi
 | Validation | 1.951 | 42,23% |
 | Test | 1.952 | 42,26% |
 
-Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuang, lalu 7 dokumen kosong setelah *cleaning* dibuang → **13.008 baris** final (`random_state=42`). Test set disegel sampai Minggu 6.
+Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuang, lalu 7 dokumen kosong setelah *cleaning* dibuang → **13.008 baris** final (`random_state=42`). Test set disegel sampai evaluasi akhir.
 
 ---
 
-## Rencana Arsitektur Tiga Model
+## Hasil Akhir pada Test Set (N = 1.952)
+
+Test set dibuka satu kali setelah seluruh konfigurasi dan threshold dibekukan pada validation set. Angka lengkap, confusion matrix, dan error analysis ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md).
+
+| Model | Accuracy | Macro F1 | Precision HS | Recall HS | ROC-AUC | PR-AUC |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline: LogReg + TF-IDF | 0,8345 | 0,8306 | 0,8031 | 0,8061 | 0,9147 | 0,8905 |
+| Advanced: XGBoost + SVD-200 | 0,8289 | 0,8239 | 0,8073 | 0,7818 | 0,9095 | 0,8936 |
+| **Deep Learning: IndoBERT** | **0,8791** | **0,8762** | **0,8552** | **0,8594** | **0,9420** | **0,9121** |
+
+IndoBERT mencapai seluruh target proyek pada test set: Macro F1 ≥ 0,85, ROC-AUC ≥ 0,88, dan Precision HS ≥ 0,85. Pada threshold 0,40 (dipilih dari validation), IndoBERT menghasilkan Macro F1 0,8779, Precision HS 0,8549, dan Recall HS 0,8642.
+
+---
+
+## Arsitektur Tiga Model
 
 | Tingkatan Model | Arsitektur / Metode | Input Fitur | Tujuan Eksperimen |
 | :--- | :--- | :--- | :--- |
 | **1. Baseline** | **Logistic Regression** | Vektor **TF-IDF** (*Unigram & Bigram*, `max_features=5000`) | Menetapkan batas bawah (*benchmark*) performa klasifikasi linier dan menganalisis bobot kata kunci utama. |
 | **2. Advanced** | **XGBoost Classifier** | Komponen **TruncatedSVD (TF-IDF)** + *Engineered Features* (rasio huruf kapital, panjang teks, kepadatan tanda baca/kata kasar) | Menguji kemampuan algoritma *gradient boosting* dalam menangkap interaksi non-linier antara gaya penulisan dan fitur leksikal. |
-| **3. Deep Learning** | **Fine-tuning IndoBERT (`indobenchmark/indobert-base-p1`)** | `input_ids` & `attention_mask` hasil tokenisasi `text_clean_contextual` | Memanfaatkan konteks dua arah Transformer pralatih bahasa Indonesia untuk klasifikasi ujaran kebencian. Model dievaluasi pada validation set; test set tetap disegel. |
+| **3. Deep Learning** | **Fine-tuning IndoBERT (`indobenchmark/indobert-base-p1`)** | `input_ids` & `attention_mask` hasil tokenisasi `text_clean_contextual` | Memanfaatkan konteks dua arah Transformer pralatih bahasa Indonesia untuk klasifikasi ujaran kebencian. Dievaluasi final pada test set dengan Macro F1 **0,8762**. |
 
 ---
 
@@ -77,7 +92,10 @@ Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuan
 ├── docs/                              # Dokumentasi laporan dan pengajuan ide
 │   ├── pengajuan-ide.md               # Deliverable 1: Formulir Lampiran B
 │   ├── learning-problem.md            # Deliverable 2: Proposal Bab 1 - Bab 3
-│   └── bab4-bab5-data-preparation.md  # Deliverable 3: Data understanding & preparation
+│   ├── bab4-bab5-data-preparation.md  # Deliverable 3: Data understanding & preparation
+│   ├── bab6-model-design.md           # Bab 6: desain baseline & advanced
+│   ├── bab6-tuning-and-dl-design.md   # Bab 6: tuning & desain DL
+│   └── figures/                       # Gambar EDA, tuning, confusion matrix, training history
 ├── notebooks/                         # Jupyter Notebook eksperimen
 │   ├── 01_learning_problem_eda.ipynb  # Bab 4: profil data, kondisi data, 5 visualisasi EDA
 │   ├── 02_data_preparation.ipynb      # Bab 5: cleaning, feature engineering, split, transformasi
@@ -86,8 +104,13 @@ Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuan
 │   ├── 04_tuning_baseline_ml.ipynb         # Tuning baseline
 │   ├── 04_tuning_advanced_ml.ipynb         # Tuning XGBoost
 │   └── 05_tuning_indobert_dl.ipynb         # Fine-tuning IndoBERT di Google Colab T4
-├── src/
-│   └── check_data_preparation.py      # Cek artefak split: baris, kebocoran teks, hash test set
+├── results/                           # Metrik validation & test (JSON/CSV), prediksi test
+├── src/                               # Script evaluasi final dan pembuat artefak laporan
+│   ├── check_data_preparation.py      # Cek artefak split: baris, kebocoran teks, hash test set
+│   ├── evaluate_classical_test.py     # Evaluasi baseline & advanced pada test set
+│   ├── evaluate_indobert_test.py      # Fine-tuning final + evaluasi IndoBERT pada test set
+│   └── build_final_report_artifacts.py # Tabel ringkasan, grafik perbandingan, confusion matrix
+├── EAS_Laporan_Proyek_ML_LMOP.md      # Laporan akhir EAS (L-M-O-P)
 ├── .gitignore                         # Mengabaikan dataset, model weights, dan cache
 ├── requirements.txt                   # Daftar pustaka Python
 └── README.md                          # Dokumentasi utama proyek

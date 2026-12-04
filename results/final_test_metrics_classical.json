@@ -1,0 +1,103 @@
+{
+  "baseline": {
+    "model_name": "Baseline: Logistic Regression + TF-IDF (tuned, tau=0.50)",
+    "train_seconds": 0.86,
+    "inference_seconds_1952": 0.0711,
+    "val": {
+      "accuracy": 0.8462,
+      "macro_f1": 0.8428,
+      "precision_hs": 0.8119,
+      "recall_hs": 0.8277,
+      "f1_hs": 0.8197,
+      "roc_auc": 0.9207,
+      "pr_auc": 0.8842,
+      "confusion_matrix": {
+        "tn": 969,
+        "fp": 158,
+        "fn": 142,
+        "tp": 682
+      }
+    },
+    "test": {
+      "accuracy": 0.8345,
+      "macro_f1": 0.8306,
+      "precision_hs": 0.8031,
+      "recall_hs": 0.8061,
+      "f1_hs": 0.8046,
+      "roc_auc": 0.9147,
+      "pr_auc": 0.8905,
+      "confusion_matrix": {
+        "tn": 964,
+        "fp": 163,
+        "fn": 160,
+        "tp": 665
+      }
+    },
+    "test_tau_0.60": {
+      "accuracy": 0.8284,
+      "macro_f1": 0.8194,
+      "precision_hs": 0.854,
+      "recall_hs": 0.7164,
+      "f1_hs": 0.7792,
+      "roc_auc": 0.9147,
+      "pr_auc": 0.8905,
+      "confusion_matrix": {
+        "tn": 1026,
+        "fp": 101,
+        "fn": 234,
+        "tp": 591
+      }
+    }
+  },
+  "advanced": {
+    "model_name": "Advanced: XGBoost + SVD(200) + Style (tuned, tau=0.50)",
+    "train_seconds": 42.21,
+    "inference_seconds_1952": 0.0031,
+    "best_iteration": 327,
+    "val": {
+      "accuracy": 0.8375,
+      "macro_f1": 0.8324,
+      "precision_hs": 0.8229,
+      "recall_hs": 0.784,
+      "f1_hs": 0.803,
+      "roc_auc": 0.9106,
+      "pr_auc": 0.89,
+      "confusion_matrix": {
+        "tn": 988,
+        "fp": 139,
+        "fn": 178,
+        "tp": 646
+      }
+    },
+    "test": {
+      "accuracy": 0.8289,
+      "macro_f1": 0.8239,
+      "precision_hs": 0.8073,
+      "recall_hs": 0.7818,
+      "f1_hs": 0.7943,
+      "roc_auc": 0.9095,
+      "pr_auc": 0.8936,
+      "confusion_matrix": {
+        "tn": 973,
+        "fp": 154,
+        "fn": 180,
+        "tp": 645
+      }
+    },
+    "test_tau_0.55": {
+      "accuracy": 0.8325,
+      "macro_f1": 0.8265,
+      "precision_hs": 0.8259,
+      "recall_hs": 0.7648,
+      "f1_hs": 0.7942,
+      "roc_auc": 0.9095,
+      "pr_auc": 0.8936,
+      "confusion_matrix": {
+        "tn": 994,
+        "fp": 133,
+        "fn": 194,
+        "tp": 631
+      }
+    }
+  }
+}
