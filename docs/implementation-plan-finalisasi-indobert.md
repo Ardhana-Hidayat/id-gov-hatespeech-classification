@@ -1,6 +1,6 @@
 # Implementation Plan: Finalisasi IndoBERT Setelah Tuning 10 Epoch
 
-**Cakupan:** Menyelesaikan empat tindak lanjut setelah tuning IndoBERT 10 epoch: visualisasi, pemilihan threshold, asistensi Checkpoint 3, dan sinkronisasi laporan.
+**Status eksekusi:** Sebagian selesai. Plot sudah dibuat dan bahan asistensi disiapkan. Pemilihan threshold terblokir oleh kegagalan runtime lokal saat inference; asistensi belum dapat dinyatakan terlaksana tanpa pertemuan/bukti aktual.
 
 ## Ringkasan
 
@@ -21,10 +21,10 @@ Test set telah digunakan untuk evaluasi historis checkpoint 4 epoch. Karena itu,
 
 ## Sasaran dan Kriteria Selesai
 
-1. **Plot aktual tersedia:** Loss train/validation dan metrik validation per epoch digambar untuk kedua kandidat dari riwayat JSON, lalu disimpan sebagai file gambar dan dirujuk dalam Bab 6.
-2. **Threshold terdokumentasi:** Probabilitas validation dihitung ulang menggunakan checkpoint `models/indobert.pt`; threshold dipilih dengan aturan recall tertinggi sambil memenuhi Precision HS `>= 0.85`. Simpan hasil pemindaian dan metrik pada operating point terpilih. Jika tidak ada threshold yang memenuhi precision, nyatakan bahwa target tidak tercapai—jangan longgarkan batas diam-diam.
-3. **Checkpoint 3 memiliki bukti:** Materi asistensi disiapkan dari hasil eksperimen terbaru, pertanyaan/umpan balik dicatat, dan status checklist hanya ditandai selesai setelah asistensi benar-benar dilakukan dan bukti dicatat.
-4. **Dokumentasi konsisten:** Laporan EAS, Bab 6, dan checklist Minggu 13 menyatakan konfigurasi, threshold, checkpoint, grafik, batasan evaluasi test, waktu/resource, serta status asistensi yang sama.
+1. **Plot aktual tersedia:** Loss train/validation dan metrik validation per epoch kedua kandidat digambar dari riwayat JSON. Selesai; lihat dua file pada `docs/figures/`.
+2. **Threshold terdokumentasi:** Script inferensi validation sudah disiapkan, tetapi belum menghasilkan keputusan karena eksekusi lokal gagal. Jangan tandai selesai sebelum `results/indobert_10epoch_threshold_validation.json` berhasil dibuat dari checkpoint final dan `val.csv`.
+3. **Checkpoint 3 memiliki bukti:** Paket bahan asistensi tersedia pada `docs/checkpoint-3-indobert-assistance.md`; status pertemuan/bukti tetap pending.
+4. **Dokumentasi konsisten:** Laporan utama, Bab 6, dan checklist sudah disinkronkan mengenai plot dan status terbuka; sinkronisasi threshold dan catatan asistensi menunggu penyelesaiannya.
 
 ## Rencana Implementasi
 
@@ -80,17 +80,17 @@ Periksa bahwa gambar yang ditautkan memang berasal dari JSON run 10 epoch, thres
 
 ### Phase 1 — Artefak teknis
 
-- [ ] T001 [P] [Plan:1.1] Buat plot loss dan metrik validation untuk dua kandidat dari `results/dl_indobert_10epoch_val_metrics.json`, lalu simpan ke `docs/figures/` dengan nama khusus run 10 epoch tanpa menimpa plot historis.
-- [ ] T002 [Plan:1.2] Jalankan inferensi validation memakai `models/indobert.pt` dan data validation yang cocok; pindai threshold untuk aturan recall tertinggi dengan Precision HS `>= 0.85`, lalu simpan grid dan metrik terpilih ke artefak validation.
+- [x] T001 [P] [Plan:1.1] Buat plot loss dan metrik validation untuk dua kandidat dari `results/dl_indobert_10epoch_val_metrics.json`, lalu simpan ke `docs/figures/` sebagai `fig10_indobert_10epoch_loss.png` dan `fig11_indobert_10epoch_metrics.png`.
+- [ ] T002 [Plan:1.2] Jalankan `src/evaluate_indobert_validation.py` memakai `models/indobert.pt` dan `data/processed/val.csv`; simpan grid dan metrik terpilih ke `results/indobert_10epoch_threshold_validation.json`. **Terblokir:** inference lokal gagal akibat kendala runtime Torch/memori; perlu eksekusi pada runtime Colab/stabil sebelum menyatakan threshold.
 
 ### Phase 2 — Asistensi Checkpoint 3
 
-- [ ] T003 [Plan:2.1] Siapkan paket asistensi berisi tabel eksperimen, plot, diagnosis, alasan pemilihan checkpoint, hasil threshold validation, dan batasan hasil test historis.
+- [x] T003 [Plan:2.1] Siapkan `docs/checkpoint-3-indobert-assistance.md` berisi tabel eksperimen, plot, diagnosis, alasan pemilihan checkpoint, status threshold yang masih pending, dan batasan hasil test historis.
 - [ ] T004 [Plan:2.2] Setelah asistensi benar-benar berlangsung, catat tanggal, peserta, masukan, keputusan, dan tindak lanjut di `docs/implementation-plan-minggu-13.md` serta laporan EAS.
 
 ### Phase 3 — Sinkronisasi laporan dan verifikasi
 
-- [ ] T005 [Plan:3.1] Sinkronkan hasil threshold, plot run 10 epoch, checkpoint, runtime/resource, batasan test, dan status asistensi di `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, dan `docs/implementation-plan-minggu-13.md`.
+- [x] T005 [Plan:3.1] Sinkronkan status plot, threshold yang masih pending, checkpoint, runtime/resource, batasan test, dan status asistensi di `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, dan `docs/implementation-plan-minggu-13.md`.
 - [ ] T006 [Plan:3.2] Validasi sumber setiap artefak dan klaim, pastikan test tidak dipakai untuk tuning threshold, lalu jalankan `git diff --check`.
 
 ## Urutan dan Dependensi
@@ -99,9 +99,9 @@ Periksa bahwa gambar yang ditautkan memang berasal dari JSON run 10 epoch, thres
 |---|---|---|
 | T001 | JSON hasil 10 epoch | Plot loss dan metrik kedua kandidat tersimpan dan sesuai riwayat JSON. |
 | T002 | Checkpoint final dan data validation pasangan run | Threshold beserta metrik operating point berasal hanya dari validation, atau kendala dicatat eksplisit. |
-| T003 | T001 dan T002 | Paket bahan asistensi siap dibahas. |
+| T003 | T001 dan hasil metrik yang tersedia; status threshold pending dicantumkan | Paket bahan asistensi siap dibahas dengan keterbatasan yang dinyatakan jelas. |
 | T004 | T003 dan asistensi yang benar-benar terlaksana | Catatan aktual asistensi tersedia; status tidak lagi berupa rencana. |
-| T005 | T001, T002, dan T004 (atau status asistensi masih pending yang dinyatakan jujur) | Tiga dokumen konsisten dan seluruh artefak terhubung. |
+| T005 | T001, status T002, dan status T004 | Tiga dokumen konsisten dan seluruh artefak terhubung; status yang belum selesai dinyatakan eksplisit. |
 | T006 | T005 | Pemeriksaan fakta dan kebersihan diff lulus. |
 
 ## Requirement Mapping

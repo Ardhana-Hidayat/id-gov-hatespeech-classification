@@ -164,4 +164,6 @@ Sesi 3: Integrasi Dokumentasi & Commit (Est. 1 jam)
 - [x] **Perbandingan Kandidat 10 Epoch:** Riwayat dan waktu kedua kandidat (2e-5 dan 3e-5) tercatat di `results/dl_indobert_10epoch_val_metrics.json`.
 - [x] **Artefak Metrik DL:** Notebook `05_tuning_indobert_dl.ipynb`, metrik historis `results/dl_indobert_val_metrics.json`, dan metrik run 10 epoch `results/dl_indobert_10epoch_val_metrics.json` tersedia.
 - [x] **Checkpoint Final 10 Epoch:** `models/indobert.pt` adalah checkpoint terpilih dari run terbaru (`lr=2e-5`, best epoch 2; dikonfirmasi pengguna).
-- [ ] **Plot 10 Epoch:** Kode notebook menghasilkan plot, tetapi gambar aktual dari run terbaru belum tersedia di workspace.
+- [x] **Plot 10 Epoch:** Plot loss dan validation metrics untuk kedua kandidat dibuat dari riwayat run terbaru: `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`.
+- [ ] **Threshold Final IndoBERT:** Belum ditetapkan; evaluasi probabilitas checkpoint final hanya pada validation dengan target Precision HS `>= 0.85`. Script tersedia di `src/evaluate_indobert_validation.py`, tetapi inference lokal gagal pada runtime Torch.
+- [ ] **Asistensi Checkpoint 3:** Bahan diskusi disiapkan di `docs/checkpoint-3-indobert-assistance.md`; pertemuan dan bukti asistensi belum dikonfirmasi.

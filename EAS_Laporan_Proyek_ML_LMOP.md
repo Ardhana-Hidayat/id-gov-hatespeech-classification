@@ -154,9 +154,11 @@ dengan $\Omega(\theta)$ adalah penalti kompleksitas (L2 untuk Logistic Regressio
 - ✅ Dua kandidat learning rate (`2e-5` dan `3e-5`) telah dijalankan masing-masing selama 10 epoch dan metrik epoch tersedia pada log Colab.
 - ✅ JSON run terbaru mencatat riwayat, checkpoint terbaik, dan waktu training untuk kedua kandidat (`2e-5`: 841,67 detik; `3e-5`: 837,10 detik).
 - ✅ Bobot checkpoint final tersedia di `models/indobert.pt`; pengguna mengonfirmasi file ini berasal dari run terbaru dengan konfigurasi terpilih `lr=2e-5` (best epoch 2).
-- ⏳ Plot aktual run terbaru belum tersedia di workspace. Pengguna mengonfirmasi run menggunakan GPU bawaan Google Colab; tipe GPU spesifik tidak diketahui dari JSON.
+- ✅ Plot loss dan metrik aktual kedua kandidat 10 epoch dibuat dari riwayat `results/dl_indobert_10epoch_val_metrics.json` dan disimpan sebagai `docs/figures/fig10_indobert_10epoch_loss.png` serta `docs/figures/fig11_indobert_10epoch_metrics.png`. Run menggunakan GPU bawaan Google Colab (`cuda`); tipe GPU spesifik tidak diklaim.
+- ⏳ Threshold final untuk checkpoint 10 epoch belum ditetapkan. Script `src/evaluate_indobert_validation.py` telah disiapkan untuk menghitung probabilitas checkpoint pada `val.csv` dan memilih recall tertinggi dengan Precision HS validation minimal 0,85. Inference lokal belum berhasil karena keterbatasan runtime Torch; jangan mengisi atau mengasumsikan threshold dari metrik historis.
+- ⏳ Asistensi Checkpoint 3 belum dikonfirmasi terlaksana; bahan diskusi tersedia pada `docs/checkpoint-3-indobert-assistance.md`.
 
-> Catatan status: metrik test di Bab 7 berasal dari model run 4 epoch terdahulu, bukan run 10 epoch. Run 10 epoch hanya memiliki hasil validation pada artefak saat ini; jangan atribusikan metrik test historis kepadanya.
+> Catatan status: metrik test di Bab 7 berasal dari model run 4 epoch terdahulu, bukan run 10 epoch. Run 10 epoch hanya memiliki hasil validation pada artefak saat ini; jangan atribusikan metrik test historis kepadanya. Threshold checkpoint 10 epoch dan asistensi Checkpoint 3 masih menunggu penyelesaian.
 
 ---
 
@@ -835,7 +837,7 @@ for epoch in range(10):
 
 **Waktu training per kandidat:** `lr=2e-5` **841,67 detik (≈14,0 menit)** dan `lr=3e-5` **837,10 detik (≈14,0 menit)** pada GPU bawaan Google Colab (`cuda`, sesuai konfirmasi pengguna). Total dua sesi training tersebut **1.678,77 detik (≈28,0 menit)**, belum termasuk persiapan data/model atau overhead Colab. Tipe GPU spesifik tidak diketahui. Run terdahulu memerlukan 656,91 detik untuk 4 epoch pada RTX 3050 Laptop 6 GB dan 322,15 detik untuk 4 epoch pada Colab GPU T4.
 
-**Artefak hasil:** `results/dl_indobert_10epoch_val_metrics.json` mencatat riwayat lengkap, metrik checkpoint terbaik, dan waktu training untuk kedua kandidat. Bobot checkpoint terpilih (`lr=2e-5`, epoch 2) tersimpan di `models/indobert.pt`. Plot aktual hasil run terbaru belum tersedia di workspace.
+**Artefak hasil:** `results/dl_indobert_10epoch_val_metrics.json` mencatat riwayat lengkap, metrik checkpoint terbaik, dan waktu training untuk kedua kandidat. Bobot checkpoint terpilih (`lr=2e-5`, epoch 2) tersimpan di `models/indobert.pt`. Plot loss dan metrik kedua kandidat dari riwayat aktual tersedia di `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`.
 
 **Riwayat Training (run 10 epoch terbaru):**
 
@@ -858,7 +860,7 @@ for epoch in range(10):
 
 - **Overfitting:** Indikasinya kuat. Train loss turun dari 0.4570 menjadi 0.0011, sedangkan validation loss minimum pada epoch 2 (0.3256) lalu meningkat hingga 1.1923 pada epoch 10.
 - **Konvergensi/checkpoint:** Validation Macro F1 tertinggi adalah 0.8764 pada epoch 2; setelah itu metrik berfluktuasi dan tidak kembali mencapai puncak tersebut. Pemilihan checkpoint epoch 2 lebih tepat daripada memakai bobot epoch terakhir.
-- **Target precision:** Checkpoint terpilih berdasarkan Macro F1 (`lr=2e-5`, epoch 2) memiliki Precision HS 0.8483 pada threshold 0.50, sedikit di bawah target 0.85. Kandidat `lr=3e-5` pada checkpoint Macro F1 terbaiknya (epoch 6) memiliki Precision HS 0.8610. Jika Precision HS ≥ 0.85 diperlakukan sebagai syarat wajib, pertimbangkan kandidat 3e-5 atau evaluasi threshold alternatif pada validation dan dokumentasikan trade-off sebelum menetapkan checkpoint.
+- **Target precision dan threshold:** Checkpoint terpilih berdasarkan Macro F1 (`lr=2e-5`, epoch 2) memiliki Precision HS 0.8483 pada threshold 0.50, sedikit di bawah target 0.85. Kandidat `lr=3e-5` pada checkpoint Macro F1 terbaiknya (epoch 6) memiliki Precision HS 0.8610. Threshold alternatif untuk checkpoint final belum berhasil dihitung; jalankan `src/evaluate_indobert_validation.py` hanya pada `val.csv`, lalu dokumentasikan trade-off sebelum menetapkan operating point. Tidak ada threshold yang diklaim berdasarkan hasil test atau metrik epoch agregat.
 - **Batas interpretasi:** Hasil test pada Bab 7 berasal dari run historis 4 epoch. Tidak tersedia evaluasi test baru yang dapat dipasangkan dengan checkpoint 10 epoch ini.
 
 #### 6.3.7 Model Summary
