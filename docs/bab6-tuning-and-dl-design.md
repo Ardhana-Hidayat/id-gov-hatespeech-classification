@@ -161,10 +161,12 @@ Model menggunakan 12 *Transformer Encoder layers*, 12 *attention heads*, `hidden
 - Kosakata tokenizer berasal dari model pralatih; pelatihan menggunakan `train.csv` dan pemilihan checkpoint/evaluasi menggunakan `val.csv`. `test.csv` tidak dimuat oleh notebook.
 
 ### 6.5.4 Strategi Fine-Tuning
-Run 10 epoch menguji *learning rate* `2e-5` dan `3e-5`, batch size 16, `AdamW(weight_decay=0.01)`, *linear warmup* 10%, *class-weighted Cross Entropy*, *gradient clipping* `max_norm=1.0`, serta mixed precision pada CUDA. Berdasarkan **Validation Macro F1**, `2e-5` dipilih dengan checkpoint epoch 2 (0,8764); kandidat `3e-5` mencapai Macro F1 terbaik 0,8753 pada epoch 6. Riwayat dan waktu kedua kandidat tersedia di `results/dl_indobert_10epoch_val_metrics.json`.
+Run awal 10 epoch menguji *learning rate* `2e-5` dan `3e-5`, batch size 16, `AdamW(weight_decay=0.01)`, *linear warmup* 10%, *class-weighted Cross Entropy*, *gradient clipping* `max_norm=1.0`, serta mixed precision pada CUDA. Berdasarkan **Validation Macro F1**, `2e-5` dipilih dengan checkpoint epoch 2 (0,8764); kandidat `3e-5` mencapai Macro F1 terbaik 0,8753 pada epoch 6. Riwayat dan waktu kedua kandidat tersedia di `results/dl_indobert_10epoch_val_metrics.json`.
 
-### 6.5.5 Hasil Evaluasi pada Validation Set
-Hasil terbaru menggunakan threshold default `0,50` pada **1.951 sampel validation**. Nilai dihitung pada checkpoint terbaik (epoch 2 dari 10):
+> **Catatan provenance checkpoint.** Checkpoint run awal 10 epoch tidak tersedia di workspace saat finalisasi: `models/indobert.pt` tidak ditemukan, dan satu-satunya checkpoint yang ada ketika itu (`models/indobert_best.pt`) terbukti berasal dari run historis 4 epoch. Agar evaluasi threshold tetap dapat diselesaikan tanpa memakai test set, konfigurasi terpilih `lr=2e-5` dijalankan ulang pada RTX 3050 6GB dengan seed 42, split yang sama, dan hiperparameter yang sama. Checkpoint final `models/indobert.pt` berasal dari run ulang ini; metriknya dapat berbeda dari run awal. Run awal tetap dilaporkan sebagai eksperimen historis, sedangkan angka final pada 6.5.6 menggunakan run ulang.
+
+### 6.5.5 Hasil Evaluasi Run Awal pada Validation Set
+Hasil run awal 10 epoch (historis) menggunakan threshold default `0,50` pada **1.951 sampel validation**. Nilai dihitung pada checkpoint terbaik run awal (epoch 2 dari 10):
 
 | Metrik | Nilai | Interpretasi |
 | :--- | :---: | :--- |
@@ -176,14 +178,50 @@ Hasil terbaru menggunakan threshold default `0,50` pada **1.951 sampel validatio
 | **ROC-AUC** | **0,9427** | Melampaui target proyek `0,88` |
 | **PR-AUC** | **0,9252** | Kualitas ranking kelas positif pada kurva precision-recall |
 
-**Confusion matrix** pada threshold `0,50`: TN = 999, FP = 128, FN = 108, TP = 716. Hasil run terdahulu `lr=3e-5` dan Macro F1 `0,8788` disimpan terpisah di `results/dl_indobert_val_metrics.json`; jangan mencampurnya dengan metrik run terbaru di `results/dl_indobert_10epoch_val_metrics.json`.
+**Confusion matrix run awal** pada threshold `0,50`: TN = 999, FP = 128, FN = 108, TP = 716. Hasil run terdahulu `lr=3e-5` dan Macro F1 `0,8788` disimpan terpisah di `results/dl_indobert_val_metrics.json`; jangan mencampurnya dengan metrik run awal 10 epoch di `results/dl_indobert_10epoch_val_metrics.json`. Checkpoint run awal tidak dipakai sebagai model final; hasil run ulang ada pada 6.5.6.
 
-**Diagnosis:** Pada kandidat terpilih `2e-5`, train loss turun dari `0,4570` pada epoch 1 menjadi `0,0011` pada epoch 10, sementara validation loss minimum `0,3256` dan Macro F1 maksimum `0,8764` terjadi pada epoch 2; loss validation kemudian meningkat hingga `1,1923`. Kandidat `3e-5` mencapai Macro F1 maksimum 0,8753 pada epoch 6, dengan validation loss sudah meningkat menjadi 0,9776 dan train loss turun ke 0,0179. Kedua riwayat menunjukkan indikasi overfitting. Precision HS checkpoint terpilih berdasarkan Macro F1 untuk `2e-5` adalah 0,8483, sedikit di bawah target 0,85; kandidat `3e-5` pada epoch 6 mencatat 0,8610.
+**Diagnosis run awal:** Pada kandidat terpilih `2e-5`, train loss turun dari `0,4570` pada epoch 1 menjadi `0,0011` pada epoch 10, sementara validation loss minimum `0,3256` dan Macro F1 maksimum `0,8764` terjadi pada epoch 2; loss validation kemudian meningkat hingga `1,1923`. Kandidat `3e-5` mencapai Macro F1 maksimum 0,8753 pada epoch 6, dengan validation loss sudah meningkat menjadi 0,9776 dan train loss turun ke 0,0179. Kedua riwayat menunjukkan indikasi overfitting. Precision HS checkpoint terpilih berdasarkan Macro F1 untuk `2e-5` adalah 0,8483, sedikit di bawah target 0,85; kandidat `3e-5` pada epoch 6 mencatat 0,8610.
 
-**Visualisasi run terbaru:** Plot loss train/validation kedua kandidat tersedia pada `figures/fig10_indobert_10epoch_loss.png`; plot Macro F1, Precision HS, dan Recall HS validation tersedia pada `figures/fig11_indobert_10epoch_metrics.png`. Keduanya dibuat dari seluruh riwayat epoch di `../results/dl_indobert_10epoch_val_metrics.json`. Plot historis 4 epoch (`figures/fig9_training_history_indobert.png`) tidak merepresentasikan run ini.
+**Visualisasi run awal:** Plot loss train/validation kedua kandidat tersedia pada `figures/fig10_indobert_10epoch_loss.png`; plot Macro F1, Precision HS, dan Recall HS validation tersedia pada `figures/fig11_indobert_10epoch_metrics.png`. Keduanya dibuat dari seluruh riwayat epoch di `../results/dl_indobert_10epoch_val_metrics.json`. Plot run ulang final tersedia pada `figures/fig12_indobert_10epoch_retrain_loss.png` dan `figures/fig13_indobert_10epoch_retrain_metrics.png`. Plot historis 4 epoch (`figures/fig9_training_history_indobert.png`) tidak merepresentasikan run 10 epoch.
 
-**Status threshold:** Threshold 0,50 menghasilkan Precision HS 0,8483. Threshold final dengan aturan recall tertinggi dan Precision HS validation minimal 0,85 belum ditetapkan, karena inference checkpoint pada validation belum berhasil dijalankan di runtime lokal. Script `../src/evaluate_indobert_validation.py` disiapkan untuk menghitungnya; hasilnya harus dicatat setelah eksekusi berhasil. Test set tidak digunakan dalam pemilihan threshold.
+**Status threshold run awal:** Threshold 0,50 menghasilkan Precision HS 0,8483. Threshold final tidak dihitung dari checkpoint run awal karena checkpoint tersebut tidak tersedia; evaluasi threshold final menggunakan checkpoint run ulang dan dilaporkan pada 6.5.6. Test set tidak digunakan dalam pemilihan threshold.
 
 Saat memuat checkpoint pralatih muncul pesan classifier weights `MISSING`; ini wajar karena checkpoint IndoBERT berisi encoder pralatih, sedangkan classification head untuk dua label baru diinisialisasi untuk fine-tuning. Peringatan ketidakcocokan `num_labels=2` dengan `id2label` lima kelas diperbaiki dengan menetapkan label mapping dua kelas secara eksplisit di notebook.
 
-**Batas evaluasi:** Hasil run 10 epoch hanya menyediakan metrik validation; model ini belum memiliki hasil test yang dapat dibandingkan. Metrik test yang tercantum di laporan utama berasal dari checkpoint 4 epoch terdahulu. Waktu training yang tercatat masing-masing 841,67 detik (`2e-5`) dan 837,10 detik (`3e-5`) menggunakan GPU bawaan Google Colab (`cuda`, menurut konfirmasi pengguna); tipe GPU spesifik tidak dicatat.
+### 6.5.6 Run Ulang Final dan Threshold Validation
+
+Checkpoint run awal tidak tersedia, sehingga konfigurasi terpilih `lr=2e-5` dijalankan ulang. Run ulang memakai 9.105 baris train dan 1.951 baris validation, batch training 16, `max_length=128`, seed 42, `AdamW(weight_decay=0.01)`, warmup 10%, class-weighted Cross Entropy, gradient clipping 1.0, dan mixed precision pada RTX 3050 6GB (`cuda`). Waktu training 1.581,47 detik. Checkpoint terbaik dipilih berdasarkan Validation Macro F1 dan disimpan sebagai `models/indobert.pt` (salinan identik dari `models/indobert_10epoch_retrain.pt`, SHA-256 `3f5fad44...047fc0`).
+
+**Hasil run ulang pada threshold `0,50` (1.951 sampel validation):**
+
+| Metrik | Nilai |
+| :--- | ---: |
+| Accuracy | 0,8780 |
+| Macro F1 | 0,8736 |
+| Precision HS | 0,8835 |
+| Recall HS | 0,8192 |
+| F1 HS | 0,8501 |
+| ROC-AUC | 0,9336 |
+| PR-AUC | 0,8911 |
+
+**Confusion matrix** pada threshold `0,50`: TN = 1.038, FP = 89, FN = 149, TP = 675. Checkpoint terbaik berada pada epoch 8 dari 10. Pada threshold default, Precision HS sudah melampaui 0,85, tetapi Recall HS lebih rendah daripada run awal.
+
+**Threshold final (validation only):** Aturan yang dipakai adalah memilih Recall HS tertinggi dengan Precision HS validation minimal `0,85`, dievaluasi pada nilai unik probabilitas validation. Hasil dari `results/indobert_10epoch_threshold_validation.json`:
+
+| Metrik | Nilai |
+| :--- | ---: |
+| Threshold terpilih | 0,00184268 |
+| Precision HS | 0,8509 |
+| Recall HS | 0,8519 |
+| Macro F1 | 0,8713 |
+| Confusion matrix | TN = 1.004, FP = 123, FN = 122, TP = 702 |
+
+Target Precision HS `>= 0,85` tercapai pada validation (`target_met: true`). Threshold ini hanya dipilih dari validation; `test_set_used` bernilai `false` dan test set tidak dijalankan ulang. Threshold yang sangat rendah mencerminkan distribusi probabilitas model dengan class weighting, bukan persentase data; operating point tetap harus dibaca bersama precision/recall di atas. Dibandingkan threshold `0,50`, threshold final menaikkan Recall HS dari `0,8192` menjadi `0,8519`, menurunkan Precision HS dari `0,8835` menjadi `0,8509`, dan menurunkan Macro F1 dari `0,8736` menjadi `0,8713`. Trade-off ini konsisten dengan aturan yang memprioritaskan recall selama Precision HS tetap di atas `0,85`.
+
+**Diagnosis run ulang:** Train loss turun dari 0,4497 pada epoch 1 menjadi 0,0008 pada epoch 10, sedangkan validation loss minimum 0,3165 terjadi pada epoch 2 dan meningkat hingga 1,1333 pada epoch 10. Macro F1 validation memuncak pada epoch 8 (0,8736). Pola ini konsisten dengan overfitting; checkpoint epoch 8 dipilih karena Macro F1 tertinggi, bukan epoch terakhir. Run ulang tidak identik dengan run awal karena perbedaan lingkungan dan nondeterminisme GPU.
+
+**Artefak run ulang:** `results/dl_indobert_10epoch_retrain_val_metrics.json` (riwayat dan metrik), `results/indobert_10epoch_threshold_validation.json` (grid threshold dan operating point), `docs/figures/fig12_indobert_10epoch_retrain_loss.png`, dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
+
+### 6.5.7 Batas Evaluasi
+
+Run ulang final hanya memiliki metrik validation; belum ada evaluasi test yang sebanding. Metrik test di laporan utama tetap berasal dari checkpoint historis 4 epoch (`lr=3e-5`, `models/indobert_best.pt`), bukan checkpoint final run ulang. Checkpoint run awal 10 epoch tidak tersedia, sehingga run ulang tidak dapat diklaim sebagai salinan persis. Waktu training run awal masing-masing 841,67 detik (`2e-5`) dan 837,10 detik (`3e-5`) pada GPU bawaan Google Colab; run ulang memerlukan 1.581,47 detik pada RTX 3050 6GB. Perbedaan waktu dan environment perlu diperhitungkan saat membandingkan hasil.

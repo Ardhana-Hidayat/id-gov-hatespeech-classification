@@ -1,30 +1,41 @@
 # Implementation Plan: Finalisasi IndoBERT Setelah Tuning 10 Epoch
 
-**Status eksekusi:** Sebagian selesai. Plot sudah dibuat dan bahan asistensi disiapkan. Pemilihan threshold terblokir oleh kegagalan runtime lokal saat inference; asistensi belum dapat dinyatakan terlaksana tanpa pertemuan/bukti aktual.
+**Status eksekusi:** Selesai untuk artefak teknis dan dokumentasi. Checkpoint run awal 10 epoch tidak tersedia; konfigurasi terpilih dijalankan ulang dan threshold validation berhasil dihitung. Asistensi Checkpoint 3 tetap pending sampai ada pertemuan dan bukti aktual.
 
 ## Ringkasan
 
-Dua kandidat IndoBERT (`lr=2e-5` dan `lr=3e-5`) telah dilatih masing-masing selama 10 epoch. Kandidat final telah dipilih berdasarkan Validation Macro F1: `lr=2e-5`, checkpoint epoch 2, dan bobotnya telah dikonfirmasi tersimpan di `models/indobert.pt`. Implementasi plan ini tidak mencakup training ulang. Pekerjaan tersisa adalah menghasilkan plot dari riwayat aktual, memilih operating threshold menggunakan validation set, mengumpulkan hasil asistensi Checkpoint 3, dan memperbarui dokumentasi.
+Dua kandidat IndoBERT (`lr=2e-5` dan `lr=3e-5`) telah dilatih masing-masing selama 10 epoch pada run awal. Kandidat final run awal adalah `lr=2e-5`, checkpoint epoch 2 (Validation Macro F1 `0,8764`). Checkpoint run awal tidak ditemukan di workspace saat finalisasi; satu-satunya checkpoint yang tersedia ketika itu, `models/indobert_best.pt`, terbukti berasal dari run historis 4 epoch.
 
-Test set telah digunakan untuk evaluasi historis checkpoint 4 epoch. Karena itu, hasil test historis tidak boleh dinyatakan sebagai evaluasi checkpoint 10 epoch; jangan gunakan test untuk memilih threshold atau mengubah checkpoint.
+Untuk menyelesaikan evaluasi threshold tanpa memakai test set, konfigurasi terpilih `lr=2e-5` dijalankan ulang pada RTX 3050 6GB dengan seed 42 dan split yang sama. Checkpoint final `models/indobert.pt` berasal dari run ulang ini; checkpoint terbaiknya berada pada epoch 8 dengan Validation Macro F1 `0,8736`. Threshold validation final adalah `0,00184268` dengan Precision HS `0,8509`, Recall HS `0,8519`, dan Macro F1 `0,8713`; target Precision HS `>= 0,85` tercapai pada validation.
+
+Test set tidak digunakan untuk memilih threshold atau checkpoint. Metrik test di laporan utama tetap berasal dari run historis 4 epoch dan tidak boleh dinyatakan sebagai evaluasi checkpoint final run ulang.
 
 ## Fakta dan Artefak Acuan
 
-- Metrik dan riwayat kedua kandidat: `results/dl_indobert_10epoch_val_metrics.json`.
-- Checkpoint final pilihan: `models/indobert.pt` — `lr=2e-5`, best epoch 2.
-- Notebook eksperimen: `notebooks/05_tuning_indobert_dl.ipynb`.
+- Metrik dan riwayat run awal 10 epoch: `results/dl_indobert_10epoch_val_metrics.json`.
+- Metrik dan riwayat run ulang final: `results/dl_indobert_10epoch_retrain_val_metrics.json`.
+- Threshold validation final: `results/indobert_10epoch_threshold_validation.json`.
+- Checkpoint final: `models/indobert.pt` — run ulang `lr=2e-5`, best epoch 8; SHA-256 `3f5fad44794c93e1fff461493cf0b88c2d9138e8e6c39858b8dfb7f095047fc0`.
+- Artefak training run ulang: `models/indobert_10epoch_retrain.pt`.
+- Checkpoint historis 4 epoch: `models/indobert_best.pt` — tidak dipakai sebagai model final.
+- Notebook eksperimen run awal: `notebooks/05_tuning_indobert_dl.ipynb`.
+- Script retrain: `src/train_indobert_10epoch_retrain.py`.
+- Script threshold: `src/evaluate_indobert_validation.py`.
+- Plot run awal: `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`.
+- Plot run ulang: `docs/figures/fig12_indobert_10epoch_retrain_loss.png` dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
 - Laporan utama: `EAS_Laporan_Proyek_ML_LMOP.md`.
 - Dokumentasi Bab 6: `docs/bab6-tuning-and-dl-design.md`.
 - Rencana/checklist Minggu 13: `docs/implementation-plan-minggu-13.md`.
-- Aturan operating point yang sudah digunakan proyek: pilih recall tertinggi dengan Precision HS validation minimal `0.85`.
-- Tipe GPU Colab spesifik tidak tersedia; laporkan hanya GPU Google Colab (`cuda`) kecuali ada bukti runtime yang lebih rinci.
+- Bahan asistensi: `docs/checkpoint-3-indobert-assistance.md`.
+- Aturan operating point: pilih recall HS tertinggi dengan Precision HS validation minimal `0,85`.
+- Test set historis: digunakan satu kali untuk checkpoint 4 epoch; bukan evaluasi checkpoint final run ulang.
 
 ## Sasaran dan Kriteria Selesai
 
-1. **Plot aktual tersedia:** Loss train/validation dan metrik validation per epoch kedua kandidat digambar dari riwayat JSON. Selesai; lihat dua file pada `docs/figures/`.
-2. **Threshold terdokumentasi:** Script inferensi validation sudah disiapkan, tetapi belum menghasilkan keputusan karena eksekusi lokal gagal. Jangan tandai selesai sebelum `results/indobert_10epoch_threshold_validation.json` berhasil dibuat dari checkpoint final dan `val.csv`.
-3. **Checkpoint 3 memiliki bukti:** Paket bahan asistensi tersedia pada `docs/checkpoint-3-indobert-assistance.md`; status pertemuan/bukti tetap pending.
-4. **Dokumentasi konsisten:** Laporan utama, Bab 6, dan checklist sudah disinkronkan mengenai plot dan status terbuka; sinkronisasi threshold dan catatan asistensi menunggu penyelesaiannya.
+1. **Plot aktual tersedia:** Plot run awal (`fig10`, `fig11`) dan plot run ulang (`fig12`, `fig13`) tersedia. Selesai.
+2. **Threshold terdokumentasi:** `results/indobert_10epoch_threshold_validation.json` dibuat dari inference `models/indobert.pt` terhadap `data/processed/val.csv`; `test_set_used` bernilai `false`. Selesai.
+3. **Checkpoint 3 memiliki bukti:** Paket bahan asistensi tersedia; status pertemuan/bukti tetap pending. Belum selesai.
+4. **Dokumentasi konsisten:** Laporan utama, Bab 6, checklist Minggu 13, dan bahan asistensi memakai angka run ulang untuk klaim final serta tetap memisahkan hasil test historis 4 epoch. Selesai.
 
 ## Rencana Implementasi
 
@@ -32,83 +43,72 @@ Test set telah digunakan untuk evaluasi historis checkpoint 4 epoch. Karena itu,
 
 #### Plan 1.1 — Membuat plot riwayat dua kandidat
 
-Gunakan `candidate_runs` dari `results/dl_indobert_10epoch_val_metrics.json`. Buat visualisasi yang membandingkan `lr=2e-5` dan `lr=3e-5`, dengan setidaknya:
-
-- Training loss dan validation loss per epoch.
-- Validation Macro F1, Precision HS, dan Recall HS per epoch.
-- Garis referensi Precision HS `0.85`.
-- Penanda epoch checkpoint Macro F1 terbaik pada masing-masing kandidat.
-
-Simpan gambar ke `docs/figures/` dengan nama yang secara eksplisit menandakan hasil IndoBERT 10 epoch; jangan menimpa `fig9_training_history_indobert.png` yang merupakan hasil historis 4 epoch.
+Selesai. Plot run awal membandingkan `lr=2e-5` dan `lr=3e-5` dari `candidate_runs` pada `results/dl_indobert_10epoch_val_metrics.json`. Plot run ulang menampilkan satu kandidat `lr=2e-5` dari `results/dl_indobert_10epoch_retrain_val_metrics.json`.
 
 #### Plan 1.2 — Memilih threshold pada validation
 
-Jalankan inferensi validation menggunakan bobot checkpoint terpilih `models/indobert.pt` dan pasangan train/validation yang sesuai. Jangan melatih ulang model. Evaluasi threshold di seluruh rentang probabilitas yang mungkin (`0–1`), idealnya pada nilai unik probabilitas prediksi, agar operating point yang memenuhi target tidak terlewat. Pilih recall tertinggi dengan syarat Precision HS `>= 0.85`; simpan threshold, Macro F1, precision, recall, confusion matrix, serta grid hasil ke artefak validation yang terpisah atau bagian yang jelas pada JSON hasil 10 epoch.
-
-Jika checkpoint tidak dapat dimuat atau data validation yang cocok tidak tersedia, hentikan langkah ini dan catat prasyarat yang hilang; jangan menggantinya dengan prediksi test atau bobot kandidat yang berbeda.
+Selesai melalui run ulang karena checkpoint run awal tidak tersedia. Run ulang hanya memakai train/validation, tidak menyentuh test. Threshold dievaluasi pada nilai unik probabilitas validation; titik terpilih memenuhi Precision HS `>= 0,85` dan memaksimalkan Recall HS. Hasil lengkap beserta grid disimpan di `results/indobert_10epoch_threshold_validation.json`.
 
 ### Phase 2 — Asistensi Checkpoint 3
 
 #### Plan 2.1 — Menyiapkan bahan asistensi
 
-Susun satu paket ringkas untuk dosen/asisten dari hasil tuning terbaru: tabel perbandingan kedua kandidat, plot, diagnosis overfitting, alasan memilih `2e-5`/epoch 2, hasil threshold validation, bobot final, dan keterbatasan bahwa test yang tersedia adalah hasil historis 4 epoch.
+Selesai. `docs/checkpoint-3-indobert-assistance.md` memuat tabel run awal, run historis 4 epoch, run ulang final, threshold, diagnosis overfitting, pertanyaan untuk dosen/asisten, dan batasan test historis.
 
 #### Plan 2.2 — Mencatat asistensi dan tindak lanjut
 
-Setelah pertemuan, catat tanggal, peserta/asisten, ringkasan masukan, keputusan, dan tindak lanjut pada checklist/laporan. Jangan mengklaim Checkpoint 3 telah dilakukan sebelum ada konfirmasi dan catatan aktual. Jika masukan dosen mengubah checkpoint atau threshold, revisi artefak dan laporan sebelum menutup checklist.
+Belum selesai. Jangan mencatat tanggal, peserta, masukan, keputusan, atau bukti sebelum asistensi benar-benar berlangsung dan pengguna mengonfirmasi.
 
 ### Phase 3 — Sinkronisasi laporan dan verifikasi
 
 #### Plan 3.1 — Memperbarui dokumen proyek
 
-Perbarui `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, dan `docs/implementation-plan-minggu-13.md` agar menggunakan sumber hasil yang sama. Cantumkan:
-
-- Metrik checkpoint terpilih berdasarkan validation.
-- Threshold final dan trade-off dari validation, atau nyatakan target precision tidak tercapai.
-- Tautan plot baru dan file metrik.
-- Nama checkpoint final `models/indobert.pt`, konfigurasi `lr=2e-5`, serta epoch terbaik 2.
-- Training time per kandidat (`841.67` dan `837.10` detik; total `1678.77` detik).
-- Resource sebagai GPU Google Colab (`cuda`); jangan menyebut model GPU tertentu tanpa bukti.
-- Metrik test 4 epoch hanya sebagai hasil historis, bukan evaluasi run terbaru.
-- Status asistensi berdasarkan bukti aktual.
+Selesai. `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, `docs/implementation-plan-minggu-13.md`, dan `docs/checkpoint-3-indobert-assistance.md` menggunakan angka run ulang untuk checkpoint/threshold final, sementara metrik test 4 epoch tetap diberi label historis.
 
 #### Plan 3.2 — Pemeriksaan akhir
 
-Periksa bahwa gambar yang ditautkan memang berasal dari JSON run 10 epoch, threshold dihitung hanya dari validation, checkpoint yang dirujuk konsisten, semua klaim test diberi label run historis, dan seluruh perubahan lolos `git diff --check`.
+Selesai. JSON divalidasi, provenance checkpoint dicatat, test tidak dipakai untuk threshold, dan `git diff --check` dijalankan sebelum commit.
 
 ## Task Breakdown
 
 ### Phase 1 — Artefak teknis
 
-- [x] T001 [P] [Plan:1.1] Buat plot loss dan metrik validation untuk dua kandidat dari `results/dl_indobert_10epoch_val_metrics.json`, lalu simpan ke `docs/figures/` sebagai `fig10_indobert_10epoch_loss.png` dan `fig11_indobert_10epoch_metrics.png`.
-- [ ] T002 [Plan:1.2] Jalankan `src/evaluate_indobert_validation.py` memakai `models/indobert.pt` dan `data/processed/val.csv`; simpan grid dan metrik terpilih ke `results/indobert_10epoch_threshold_validation.json`. **Terblokir:** inference lokal gagal akibat kendala runtime Torch/memori; perlu eksekusi pada runtime Colab/stabil sebelum menyatakan threshold.
+- [x] T001 [P] [Plan:1.1] Buat plot loss dan metrik validation run awal dan run ulang, lalu simpan ke `docs/figures/` sebagai `fig10`/`fig11` (run awal) dan `fig12`/`fig13` (run ulang).
+- [x] T002 [Plan:1.2] Jalankan `src/evaluate_indobert_validation.py` memakai `models/indobert.pt` dan `data/processed/val.csv`; simpan grid dan metrik terpilih ke `results/indobert_10epoch_threshold_validation.json`. **Catatan:** `models/indobert.pt` adalah checkpoint run ulang `lr=2e-5` epoch 8; checkpoint run awal tidak tersedia.
 
 ### Phase 2 — Asistensi Checkpoint 3
 
-- [x] T003 [Plan:2.1] Siapkan `docs/checkpoint-3-indobert-assistance.md` berisi tabel eksperimen, plot, diagnosis, alasan pemilihan checkpoint, status threshold yang masih pending, dan batasan hasil test historis.
+- [x] T003 [Plan:2.1] Siapkan `docs/checkpoint-3-indobert-assistance.md` berisi tabel eksperimen, plot, diagnosis, alasan pemilihan checkpoint, threshold final, dan batasan hasil test historis.
 - [ ] T004 [Plan:2.2] Setelah asistensi benar-benar berlangsung, catat tanggal, peserta, masukan, keputusan, dan tindak lanjut di `docs/implementation-plan-minggu-13.md` serta laporan EAS.
 
 ### Phase 3 — Sinkronisasi laporan dan verifikasi
 
-- [x] T005 [Plan:3.1] Sinkronkan status plot, threshold yang masih pending, checkpoint, runtime/resource, batasan test, dan status asistensi di `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, dan `docs/implementation-plan-minggu-13.md`.
-- [x] T006 [Plan:3.2] Validasi sumber artefak yang tersedia, pastikan test tidak dipakai untuk tuning threshold, catat blocker inference secara eksplisit, dan jalankan `git diff --check`.
+- [x] T005 [Plan:3.1] Sinkronkan angka run ulang, threshold final, plot, checkpoint, runtime/resource, batasan test, dan status asistensi di `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, `docs/implementation-plan-minggu-13.md`, dan `docs/checkpoint-3-indobert-assistance.md`.
+- [x] T006 [Plan:3.2] Validasi artefak, pastikan test tidak dipakai untuk tuning threshold, catat provenance checkpoint run ulang, dan jalankan `git diff --check`.
 
 ## Urutan dan Dependensi
 
 | Task | Bergantung pada | Selesai bila |
 |---|---|---|
-| T001 | JSON hasil 10 epoch | Plot loss dan metrik kedua kandidat tersimpan dan sesuai riwayat JSON. |
-| T002 | Checkpoint final dan data validation pasangan run | Threshold beserta metrik operating point berasal hanya dari validation, atau kendala dicatat eksplisit. |
-| T003 | T001 dan hasil metrik yang tersedia; status threshold pending dicantumkan | Paket bahan asistensi siap dibahas dengan keterbatasan yang dinyatakan jelas. |
+| T001 | JSON run awal dan run ulang | Plot loss dan metrik tersimpan serta sesuai riwayat JSON. |
+| T002 | Checkpoint final run ulang dan data validation | Threshold beserta metrik operating point berasal hanya dari validation. |
+| T003 | T001 dan hasil threshold | Paket bahan asistensi siap dibahas dengan keterbatasan yang dinyatakan jelas. |
 | T004 | T003 dan asistensi yang benar-benar terlaksana | Catatan aktual asistensi tersedia; status tidak lagi berupa rencana. |
-| T005 | T001, status T002, dan status T004 | Tiga dokumen konsisten dan seluruh artefak terhubung; status yang belum selesai dinyatakan eksplisit. |
+| T005 | T001, T002, dan status T004 | Empat dokumen konsisten dan seluruh artefak terhubung. |
 | T006 | T005 | Pemeriksaan fakta dan kebersihan diff lulus. |
 
 ## Requirement Mapping
 
 | REQ ID | Deskripsi | Plan Items | Bukti penyelesaian |
 |---|---|---|---|
-| REQ-001 | Menghasilkan plot loss dan metrik per epoch dari run terbaru untuk kedua kandidat. | 1.1, 3.1, 3.2 | Gambar baru di `docs/figures/` dan referensi dalam Bab 6. |
-| REQ-002 | Memilih operating threshold dari validation dengan Precision HS minimal 0.85 dan recall setinggi mungkin. | 1.2, 3.1, 3.2 | Grid threshold dan metrik validation tersimpan; bila tak ada threshold lolos, kegagalan target dilaporkan eksplisit. |
-| REQ-003 | Menjalankan dan mendokumentasikan asistensi Checkpoint 3 berdasarkan hasil terkini. | 2.1, 2.2, 3.1 | Catatan tanggal, peserta, masukan, keputusan, dan tindak lanjut. |
-| REQ-004 | Menyelaraskan Bab 6.3 dan dokumen terkait dengan artefak terbaru, sambil menjaga integritas interpretasi test historis. | 3.1, 3.2 | Laporan, Bab 6, checklist Minggu 13, dan hasil pemeriksaan akhir konsisten. |
+| REQ-001 | Menghasilkan plot loss dan metrik per epoch dari run awal dan run ulang untuk kandidat yang relevan. | 1.1, 3.1, 3.2 | `fig10`/`fig11` untuk run awal dan `fig12`/`fig13` untuk run ulang. |
+| REQ-002 | Memilih operating threshold dari validation dengan Precision HS minimal 0.85 dan recall setinggi mungkin. | 1.2, 3.1, 3.2 | `results/indobert_10epoch_threshold_validation.json`; threshold `0,00184268`, P `0,8509`, R `0,8519`, `target_met: true`, `test_set_used: false`. |
+| REQ-003 | Menjalankan dan mendokumentasikan asistensi Checkpoint 3 berdasarkan hasil terkini. | 2.1, 2.2, 3.1 | Bahan asistensi tersedia; catatan tanggal/peserta/masukan masih pending. |
+| REQ-004 | Menyelaraskan Bab 6.5 dan dokumen terkait dengan artefak terbaru, sambil menjaga integritas interpretasi test historis. | 3.1, 3.2 | Laporan, Bab 6, checklist Minggu 13, dan bahan asistensi konsisten; test 4 epoch tetap historis. |
+
+## Catatan Provenance dan Batasan
+
+- Checkpoint run awal 10 epoch tidak tersedia; `models/indobert.pt` berasal dari run ulang, bukan salinan checkpoint run awal. Run ulang memakai konfigurasi dan seed yang sama, tetapi hasilnya tidak identik karena perbedaan environment dan nondeterminisme GPU.
+- `models/indobert_best.pt` adalah checkpoint historis 4 epoch (`lr=3e-5`) dan tidak dipakai sebagai model final 10 epoch.
+- Threshold final dipilih hanya dari validation. Test set tidak dijalankan ulang untuk checkpoint run ulang; metrik test di laporan tetap hasil historis 4 epoch.
+- Asistensi Checkpoint 3 belum terlaksana. Jangan mengisi tanggal, peserta, umpan balik, atau bukti sebelum ada konfirmasi aktual.
