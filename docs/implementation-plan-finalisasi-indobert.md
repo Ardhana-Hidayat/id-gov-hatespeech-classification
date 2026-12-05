@@ -91,7 +91,7 @@ Periksa bahwa gambar yang ditautkan memang berasal dari JSON run 10 epoch, thres
 ### Phase 3 — Sinkronisasi laporan dan verifikasi
 
 - [x] T005 [Plan:3.1] Sinkronkan status plot, threshold yang masih pending, checkpoint, runtime/resource, batasan test, dan status asistensi di `EAS_Laporan_Proyek_ML_LMOP.md`, `docs/bab6-tuning-and-dl-design.md`, dan `docs/implementation-plan-minggu-13.md`.
-- [ ] T006 [Plan:3.2] Validasi sumber setiap artefak dan klaim, pastikan test tidak dipakai untuk tuning threshold, lalu jalankan `git diff --check`.
+- [x] T006 [Plan:3.2] Validasi sumber artefak yang tersedia, pastikan test tidak dipakai untuk tuning threshold, catat blocker inference secara eksplisit, dan jalankan `git diff --check`.
 
 ## Urutan dan Dependensi
 
