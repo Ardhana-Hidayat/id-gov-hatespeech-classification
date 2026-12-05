@@ -17,7 +17,7 @@ Modul Minggu 13 memiliki dua sasaran utama:
 > [!IMPORTANT]
 > **Protokol Integritas Data & Hardware:**
 > 1. **Test Set Tetap Disegel:** Seluruh *Grid/Random Search* hanya menggunakan *Stratified Cross-Validation* pada `data/processed/train.csv` (9.105 baris) dan evaluasi pada `data/processed/val.csv` (1.951 baris). File `test.csv` **DILARANG** disentuh.
-> 2. **Strategi Komputasi:** Tuning scikit-learn/XGBoost dijalankan di CPU lokal, sedangkan fine-tuning IndoBERT menggunakan **Google Colab (GPU T4)**.
+> 2. **Strategi Komputasi:** Tuning scikit-learn/XGBoost dijalankan di CPU lokal, sedangkan fine-tuning IndoBERT menggunakan GPU yang disediakan Google Colab. Tipe GPU spesifik untuk run terbaru tidak tercatat.
 
 ---
 
@@ -96,8 +96,8 @@ flowchart TD
    * Input menggunakan kolom **`text_clean_contextual`** (kata negasi utuh).
    * Tokenisasi via `AutoTokenizer.from_pretrained('indobenchmark/indobert-base-p1')` dengan `max_length=128`, `padding='max_length'`, `truncation=True` $\rightarrow$ menghasilkan tensor `input_ids` dan `attention_mask` berdimensi `(batch_size, 128)`.
 4. **Bab 6.5.4–6.5.5 (Fine-Tuning & Evaluasi):**
-   * Membandingkan *learning rate* `2e-5` dan `3e-5` selama maksimum 4 epoch, dengan `AdamW(weight_decay=0.01)`, pembobotan kelas, *warmup*, dan *gradient clipping*.
-   * Memilih checkpoint berdasarkan Macro F1 validation, mengevaluasi threshold default dan alternatif, serta menyimpan metrik validation.
+   * Membandingkan *learning rate* `2e-5` dan `3e-5` selama 10 epoch di Colab, dengan `AdamW(weight_decay=0.01)`, pembobotan kelas, *warmup*, dan *gradient clipping*. Hasil: Macro F1 terbaik 0,8764 (2e-5, epoch 2) dan 0,8753 (3e-5, epoch 6).
+   * Memilih checkpoint berdasarkan Macro F1 validation; Precision HS checkpoint terpilih 2e-5 adalah 0,8483, sedangkan 3e-5 epoch 6 adalah 0,8610. Bobot final `models/indobert.pt` telah dikonfirmasi berasal dari run terbaru (`lr=2e-5`, epoch 2); plot aktual run terbaru masih perlu dilampirkan.
 
 ---
 
@@ -143,7 +143,7 @@ Sesi 1: Tuning ML Klasik (Est. 2–3 jam)
 Sesi 2: Kontrol Overfitting & Desain Deep Learning (Est. 2–3 jam)
 ├── Adam    : Plot learning curve Train vs Val + early stopping + Bab 6.2.4–6.2.5
 ├── Ardhana : Uji learning rate IndoBERT, evaluasi validation, dan ekspor metrik
-└── Target  : `05_tuning_indobert_dl.ipynb` memuat alur fine-tuning dan evaluasi IndoBERT di Colab T4
+└── Target  : `05_tuning_indobert_dl.ipynb` memuat alur fine-tuning dan evaluasi IndoBERT di Google Colab GPU
 
 Sesi 3: Integrasi Dokumentasi & Commit (Est. 1 jam)
 ├── Bersama : Melengkapi laporan Bab 6.2.4–6.2.5 dan Bab 6.5.1–6.5.5
@@ -155,10 +155,13 @@ Sesi 3: Integrasi Dokumentasi & Commit (Est. 1 jam)
 
 ## 5. Checklist Verifikasi Akhir (`docs/tuning-model.md`)
 
-- [x] **No Test Leakage:** Seluruh *tuning* dan *early stopping* hanya memakai Train/CV dan `val.csv` (`test.csv` tetap disegel).
+- [x] **Pemisahan data:** Run tuning 10 epoch terbaru hanya menggunakan train/validation. `test.csv` telah digunakan satu kali untuk evaluasi historis checkpoint 4 epoch; hasilnya bukan evaluasi run terbaru.
 - [x] **Bab 6.2.4 Lengkap:** *Search space*, *best parameters*, dan tabel perbandingan skor sebelum vs sesudah tuning tercatat.
 - [x] **Bab 6.2.5 Lengkap:** Kontrol *overfitting* dijelaskan dan dibuktikan lewat perbandingan skor *Train vs Validation* serta kurva *early stopping*.
 - [x] **Arsitektur DL Ditentukan:** IndoBERT (`indobenchmark/indobert-base-p1`) dengan 12 encoder, 12 attention heads, dan `hidden_size=768` digunakan sebagai satu-satunya model Deep Learning.
 - [x] **Ringkasan Model Tersedia:** Notebook menghitung jumlah parameter IndoBERT (124.442.882 total dan trainable).
-- [x] **Fine-tuning dan Evaluasi Validation:** Notebook menguji learning rate `2e-5` dan `3e-5`, memilih checkpoint berdasarkan Macro F1 validation, dan menyimpan metrik.
-- [x] **Artefak Model DL:** Notebook `05_tuning_indobert_dl.ipynb` dan metrik validation `results/dl_indobert_val_metrics.json` tersedia.
+- [x] **Fine-tuning dan Evaluasi Validation:** Run 10 epoch terbaru mencatat learning rate terpilih `2e-5`, checkpoint terbaik pada epoch 2, dan metrik validation.
+- [x] **Perbandingan Kandidat 10 Epoch:** Riwayat dan waktu kedua kandidat (2e-5 dan 3e-5) tercatat di `results/dl_indobert_10epoch_val_metrics.json`.
+- [x] **Artefak Metrik DL:** Notebook `05_tuning_indobert_dl.ipynb`, metrik historis `results/dl_indobert_val_metrics.json`, dan metrik run 10 epoch `results/dl_indobert_10epoch_val_metrics.json` tersedia.
+- [x] **Checkpoint Final 10 Epoch:** `models/indobert.pt` adalah checkpoint terpilih dari run terbaru (`lr=2e-5`, best epoch 2; dikonfirmasi pengguna).
+- [ ] **Plot 10 Epoch:** Kode notebook menghasilkan plot, tetapi gambar aktual dari run terbaru belum tersedia di workspace.

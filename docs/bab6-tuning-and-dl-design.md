@@ -161,20 +161,25 @@ Model menggunakan 12 *Transformer Encoder layers*, 12 *attention heads*, `hidden
 - Kosakata tokenizer berasal dari model pralatih; pelatihan menggunakan `train.csv` dan pemilihan checkpoint/evaluasi menggunakan `val.csv`. `test.csv` tidak dimuat oleh notebook.
 
 ### 6.5.4 Strategi Fine-Tuning
-Notebook membandingkan *learning rate* `2e-5` dan `3e-5` selama maksimum 4 epoch. Konfigurasi menggunakan `AdamW(weight_decay=0.01)`, *linear warmup* 10% dari total langkah, *class-weighted Cross Entropy*, *gradient clipping* `max_norm=1.0`, serta mixed precision bila GPU CUDA tersedia. Checkpoint dipilih berdasarkan **Validation Macro F1**. Hasil yang tercatat memilih `learning rate = 3e-5`.
+Run 10 epoch menguji *learning rate* `2e-5` dan `3e-5`, batch size 16, `AdamW(weight_decay=0.01)`, *linear warmup* 10%, *class-weighted Cross Entropy*, *gradient clipping* `max_norm=1.0`, serta mixed precision pada CUDA. Berdasarkan **Validation Macro F1**, `2e-5` dipilih dengan checkpoint epoch 2 (0,8764); kandidat `3e-5` mencapai Macro F1 terbaik 0,8753 pada epoch 6. Riwayat dan waktu kedua kandidat tersedia di `results/dl_indobert_10epoch_val_metrics.json`.
 
 ### 6.5.5 Hasil Evaluasi pada Validation Set
-Metrik berikut menggunakan threshold default `0,50` pada **1.951 sampel validation**:
+Hasil terbaru menggunakan threshold default `0,50` pada **1.951 sampel validation**. Nilai dihitung pada checkpoint terbaik (epoch 2 dari 10):
 
 | Metrik | Nilai | Interpretasi |
 | :--- | :---: | :--- |
-| **Macro F1** | **0,8788** | Melampaui target proyek `0,85` |
-| **Precision HS** | 0,8442 | Belum mencapai target etis `0,85` pada threshold default |
-| **Recall HS** | **0,8811** | Menangkap sebagian besar contoh HS pada validation |
-| **F1 HS** | 0,8622 | Keseimbangan precision-recall kelas HS |
-| **ROC-AUC** | **0,9443** | Melampaui target proyek `0,88` |
-| **PR-AUC** | **0,9250** | Kualitas ranking kelas positif pada kurva precision-recall |
+| Accuracy | 0,8790 | Proporsi prediksi benar |
+| **Macro F1** | **0,8764** | Melampaui target proyek `0,85` |
+| **Precision HS** | 0,8483 | Sedikit di bawah target etis `0,85` pada threshold default |
+| **Recall HS** | **0,8689** | Menangkap sebagian besar contoh HS pada validation |
+| F1 HS | 0,8585 | Keseimbangan precision-recall kelas HS |
+| **ROC-AUC** | **0,9427** | Melampaui target proyek `0,88` |
+| **PR-AUC** | **0,9252** | Kualitas ranking kelas positif pada kurva precision-recall |
 
-**Confusion matrix** pada threshold `0,50`: TN = 993, FP = 134, FN = 98, TP = 726. Dengan demikian, terdapat 134 contoh Non-HS yang salah diprediksi sebagai HS dan 98 contoh HS yang terlewat. Notebook menyediakan evaluasi beberapa threshold, tetapi ringkasan hasil yang tersimpan belum mencatat threshold alternatif terpilih; oleh karena itu angka di atas dilaporkan pada threshold default dan target precision belum dinyatakan tercapai.
+**Confusion matrix** pada threshold `0,50`: TN = 999, FP = 128, FN = 108, TP = 716. Hasil run terdahulu `lr=3e-5` dan Macro F1 `0,8788` disimpan terpisah di `results/dl_indobert_val_metrics.json`; jangan mencampurnya dengan metrik run terbaru di `results/dl_indobert_10epoch_val_metrics.json`.
 
-**Kesimpulan Model 3:** IndoBERT memberikan Macro F1 validation tertinggi di antara model yang tercatat (`0,8788`) dan menunjukkan kemampuan pemisahan yang kuat. Hasil tersebut masih merupakan evaluasi validation, bukan estimasi final generalisasi. Test set tetap disegel untuk evaluasi akhir setelah pemilihan model dan kebijakan threshold ditetapkan.
+**Diagnosis:** Pada kandidat terpilih `2e-5`, train loss turun dari `0,4570` pada epoch 1 menjadi `0,0011` pada epoch 10, sementara validation loss minimum `0,3256` dan Macro F1 maksimum `0,8764` terjadi pada epoch 2; loss validation kemudian meningkat hingga `1,1923`. Kandidat `3e-5` mencapai Macro F1 maksimum 0,8753 pada epoch 6, dengan validation loss sudah meningkat menjadi 0,9776 dan train loss turun ke 0,0179. Kedua riwayat menunjukkan indikasi overfitting. Precision HS checkpoint terpilih berdasarkan Macro F1 untuk `2e-5` adalah 0,8483, sedikit di bawah target 0,85; kandidat `3e-5` pada epoch 6 mencatat 0,8610.
+
+Saat memuat checkpoint pralatih muncul pesan classifier weights `MISSING`; ini wajar karena checkpoint IndoBERT berisi encoder pralatih, sedangkan classification head untuk dua label baru diinisialisasi untuk fine-tuning. Peringatan ketidakcocokan `num_labels=2` dengan `id2label` lima kelas diperbaiki dengan menetapkan label mapping dua kelas secara eksplisit di notebook.
+
+**Batas evaluasi:** Hasil run 10 epoch hanya menyediakan metrik validation; model ini belum memiliki hasil test yang dapat dibandingkan. Metrik test yang tercantum di laporan utama berasal dari checkpoint 4 epoch terdahulu. Waktu training yang tercatat masing-masing 841,67 detik (`2e-5`) dan 837,10 detik (`3e-5`) menggunakan GPU bawaan Google Colab (`cuda`, menurut konfirmasi pengguna); tipe GPU spesifik tidak dicatat.
