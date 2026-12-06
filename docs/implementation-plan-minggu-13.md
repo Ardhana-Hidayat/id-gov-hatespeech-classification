@@ -17,7 +17,7 @@ Modul Minggu 13 memiliki dua sasaran utama:
 > [!IMPORTANT]
 > **Protokol Integritas Data & Hardware:**
 > 1. **Test Set Tetap Disegel:** Seluruh *Grid/Random Search* hanya menggunakan *Stratified Cross-Validation* pada `data/processed/train.csv` (9.105 baris) dan evaluasi pada `data/processed/val.csv` (1.951 baris). File `test.csv` **DILARANG** disentuh.
-> 2. **Strategi Komputasi:** Tuning scikit-learn/XGBoost dijalankan di CPU lokal, sedangkan fine-tuning IndoBERT menggunakan GPU yang disediakan Google Colab. Tipe GPU spesifik untuk run terbaru tidak tercatat.
+> 2. **Strategi Komputasi:** Tuning scikit-learn/XGBoost dijalankan di CPU lokal, sedangkan fine-tuning IndoBERT run awal menggunakan GPU yang disediakan Google Colab. Run ulang final menggunakan RTX 3050 6GB lokal. Tipe GPU spesifik untuk run Colab tidak tercatat.
 
 ---
 
@@ -95,9 +95,9 @@ flowchart TD
 3. **Bab 6.5.3 (Tokenisasi Khusus DL):**
    * Input menggunakan kolom **`text_clean_contextual`** (kata negasi utuh).
    * Tokenisasi via `AutoTokenizer.from_pretrained('indobenchmark/indobert-base-p1')` dengan `max_length=128`, `padding='max_length'`, `truncation=True` $\rightarrow$ menghasilkan tensor `input_ids` dan `attention_mask` berdimensi `(batch_size, 128)`.
-4. **Bab 6.5.4–6.5.5 (Fine-Tuning & Evaluasi):**
-   * Membandingkan *learning rate* `2e-5` dan `3e-5` selama 10 epoch di Colab, dengan `AdamW(weight_decay=0.01)`, pembobotan kelas, *warmup*, dan *gradient clipping*. Hasil: Macro F1 terbaik 0,8764 (2e-5, epoch 2) dan 0,8753 (3e-5, epoch 6).
-   * Memilih checkpoint berdasarkan Macro F1 validation; Precision HS checkpoint terpilih 2e-5 adalah 0,8483, sedangkan 3e-5 epoch 6 adalah 0,8610. Bobot final `models/indobert.pt` telah dikonfirmasi berasal dari run terbaru (`lr=2e-5`, epoch 2); plot aktual run terbaru masih perlu dilampirkan.
+4. **Bab 6.5.4–6.5.6 (Fine-Tuning, Evaluasi, dan Threshold):**
+   * Membandingkan *learning rate* `2e-5` dan `3e-5` selama 10 epoch di Colab, dengan `AdamW(weight_decay=0.01)`, pembobotan kelas, *warmup*, dan *gradient clipping*. Hasil run awal: Macro F1 terbaik 0,8764 (2e-5, epoch 2) dan 0,8753 (3e-5, epoch 6).
+   * Checkpoint run awal `2e-5` tidak tersedia saat finalisasi; konfigurasi `2e-5` dijalankan ulang pada RTX 3050 6GB. Best epoch run ulang adalah 8 dengan Macro F1 0,8736, Precision HS 0,8835, dan Recall HS 0,8192 pada threshold 0,50. Checkpoint final `models/indobert.pt` berasal dari run ulang ini. Threshold validation final 0,00184268 menghasilkan Precision HS 0,8509, Recall HS 0,8519, dan Macro F1 0,8713. Plot run ulang: `fig12_indobert_10epoch_retrain_loss.png` dan `fig13_indobert_10epoch_retrain_metrics.png`.
 
 ---
 
@@ -155,15 +155,15 @@ Sesi 3: Integrasi Dokumentasi & Commit (Est. 1 jam)
 
 ## 5. Checklist Verifikasi Akhir (`docs/tuning-model.md`)
 
-- [x] **Pemisahan data:** Run tuning 10 epoch terbaru hanya menggunakan train/validation. `test.csv` telah digunakan satu kali untuk evaluasi historis checkpoint 4 epoch; hasilnya bukan evaluasi run terbaru.
+- [x] **Pemisahan data:** Run awal dan run ulang 10 epoch hanya menggunakan train/validation. `test.csv` telah digunakan satu kali untuk evaluasi historis checkpoint 4 epoch; hasilnya bukan evaluasi run 10 epoch.
 - [x] **Bab 6.2.4 Lengkap:** *Search space*, *best parameters*, dan tabel perbandingan skor sebelum vs sesudah tuning tercatat.
 - [x] **Bab 6.2.5 Lengkap:** Kontrol *overfitting* dijelaskan dan dibuktikan lewat perbandingan skor *Train vs Validation* serta kurva *early stopping*.
 - [x] **Arsitektur DL Ditentukan:** IndoBERT (`indobenchmark/indobert-base-p1`) dengan 12 encoder, 12 attention heads, dan `hidden_size=768` digunakan sebagai satu-satunya model Deep Learning.
 - [x] **Ringkasan Model Tersedia:** Notebook menghitung jumlah parameter IndoBERT (124.442.882 total dan trainable).
-- [x] **Fine-tuning dan Evaluasi Validation:** Run 10 epoch terbaru mencatat learning rate terpilih `2e-5`, checkpoint terbaik pada epoch 2, dan metrik validation.
-- [x] **Perbandingan Kandidat 10 Epoch:** Riwayat dan waktu kedua kandidat (2e-5 dan 3e-5) tercatat di `results/dl_indobert_10epoch_val_metrics.json`.
-- [x] **Artefak Metrik DL:** Notebook `05_tuning_indobert_dl.ipynb`, metrik historis `results/dl_indobert_val_metrics.json`, dan metrik run 10 epoch `results/dl_indobert_10epoch_val_metrics.json` tersedia.
-- [x] **Checkpoint Final 10 Epoch:** `models/indobert.pt` adalah checkpoint terpilih dari run terbaru (`lr=2e-5`, best epoch 2; dikonfirmasi pengguna).
-- [x] **Plot 10 Epoch:** Plot loss dan validation metrics untuk kedua kandidat dibuat dari riwayat run terbaru: `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`.
-- [ ] **Threshold Final IndoBERT:** Belum ditetapkan; evaluasi probabilitas checkpoint final hanya pada validation dengan target Precision HS `>= 0.85`. Script tersedia di `src/evaluate_indobert_validation.py`, tetapi inference lokal gagal pada runtime Torch.
+- [x] **Fine-tuning dan Evaluasi Validation:** Run awal 10 epoch mencatat `2e-5` epoch 2; run ulang final mencatat `2e-5` epoch 8 dengan Macro F1 0,8736 dan metrik validation lengkap.
+- [x] **Perbandingan Kandidat 10 Epoch:** Riwayat dan waktu kedua kandidat run awal (2e-5 dan 3e-5) tercatat di `results/dl_indobert_10epoch_val_metrics.json`; riwayat run ulang tercatat di `results/dl_indobert_10epoch_retrain_val_metrics.json`.
+- [x] **Artefak Metrik DL:** Notebook `05_tuning_indobert_dl.ipynb`, metrik historis `results/dl_indobert_val_metrics.json`, metrik run awal 10 epoch `results/dl_indobert_10epoch_val_metrics.json`, dan metrik run ulang `results/dl_indobert_10epoch_retrain_val_metrics.json` tersedia.
+- [x] **Checkpoint Final 10 Epoch:** `models/indobert.pt` adalah checkpoint final dari run ulang (`lr=2e-5`, best epoch 8); checkpoint run awal tidak tersedia. Salinan training tersimpan di `models/indobert_10epoch_retrain.pt`.
+- [x] **Plot 10 Epoch:** Plot run awal tersedia di `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`; plot run ulang tersedia di `docs/figures/fig12_indobert_10epoch_retrain_loss.png` dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
+- [x] **Threshold Final IndoBERT:** Threshold validation final 0,00184268 dengan Precision HS 0,8509, Recall HS 0,8519, dan Macro F1 0,8713; `target_met: true`, `test_set_used: false`. Artefak: `results/indobert_10epoch_threshold_validation.json`.
 - [ ] **Asistensi Checkpoint 3:** Bahan diskusi disiapkan di `docs/checkpoint-3-indobert-assistance.md`; pertemuan dan bukti asistensi belum dikonfirmasi.

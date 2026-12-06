@@ -1,5 +1,6 @@
-"""Generate publication-ready plots from the recorded IndoBERT tuning history."""
+"""Generate publication-ready plots from a recorded IndoBERT tuning history."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -15,15 +16,48 @@ METRICS_PATH = ROOT / "results" / "dl_indobert_10epoch_val_metrics.json"
 FIGURES_DIR = ROOT / "docs" / "figures"
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--metrics-path",
+        type=Path,
+        default=METRICS_PATH,
+        help="JSON file containing candidate_runs and history.",
+    )
+    parser.add_argument(
+        "--loss-output",
+        type=Path,
+        default=FIGURES_DIR / "fig10_indobert_10epoch_loss.png",
+    )
+    parser.add_argument(
+        "--metrics-output",
+        type=Path,
+        default=FIGURES_DIR / "fig11_indobert_10epoch_metrics.png",
+    )
+    parser.add_argument(
+        "--title-suffix",
+        default="10 Epochs",
+        help="Suffix appended to both figure titles.",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
-    with METRICS_PATH.open(encoding="utf-8") as metrics_file:
+    args = parse_args()
+    with args.metrics_path.open(encoding="utf-8") as metrics_file:
         metrics = json.load(metrics_file)
 
     candidates = metrics.get("candidate_runs", [])
-    if len(candidates) < 2:
-        raise ValueError("Expected at least two candidate runs in the metrics JSON.")
+    if not candidates:
+        raise ValueError("Expected at least one candidate run in the metrics JSON.")
+    max_epoch = max(
+        int(row["epoch"])
+        for candidate in candidates
+        for row in candidate["history"]
+    )
 
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    args.loss_output.parent.mkdir(parents=True, exist_ok=True)
+    args.metrics_output.parent.mkdir(parents=True, exist_ok=True)
     colors = {2e-5: "#1f77b4", 3e-5: "#ff7f0e"}
 
     fig, axis = plt.subplots(figsize=(9, 5.5))
@@ -61,19 +95,25 @@ def main() -> None:
         )
 
     axis.set(
-        title="IndoBERT Training and Validation Loss — 10 Epochs",
+        title=f"IndoBERT Training and Validation Loss — {args.title_suffix}",
         xlabel="Epoch",
         ylabel="Weighted Cross-Entropy Loss",
-        xticks=range(1, 11),
+        xticks=range(1, max_epoch + 1),
     )
     axis.grid(alpha=0.25)
     axis.legend(ncol=2, fontsize=8)
     fig.tight_layout()
-    loss_path = FIGURES_DIR / "fig10_indobert_10epoch_loss.png"
-    fig.savefig(loss_path, dpi=180)
+    fig.savefig(args.loss_output, dpi=180)
     plt.close(fig)
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.5), sharey=True)
+    fig, axes = plt.subplots(
+        1,
+        len(candidates),
+        figsize=(6.5 * len(candidates), 5.5),
+        sharey=True,
+        squeeze=False,
+    )
+    axes = axes[0]
     metric_fields = (
         ("val_macro_f1", "Validation Macro F1", "o"),
         ("val_prec_hs", "Precision HS", "s"),
@@ -109,21 +149,23 @@ def main() -> None:
         axis.set(
             title=f"Validation Metrics (lr={learning_rate:g})",
             xlabel="Epoch",
-            xticks=range(1, 11),
+            xticks=range(1, max_epoch + 1),
             ylim=(0.70, 1.0),
         )
         axis.grid(alpha=0.25)
         axis.legend(fontsize=8)
 
     axes[0].set_ylabel("Score")
-    fig.suptitle("IndoBERT Validation Metrics — 10 Epochs", fontweight="bold")
+    fig.suptitle(
+        f"IndoBERT Validation Metrics — {args.title_suffix}",
+        fontweight="bold",
+    )
     fig.tight_layout()
-    metrics_path = FIGURES_DIR / "fig11_indobert_10epoch_metrics.png"
-    fig.savefig(metrics_path, dpi=180)
+    fig.savefig(args.metrics_output, dpi=180)
     plt.close(fig)
 
-    print(f"Saved: {loss_path}")
-    print(f"Saved: {metrics_path}")
+    print(f"Saved: {args.loss_output}")
+    print(f"Saved: {args.metrics_output}")
 
 
 if __name__ == "__main__":

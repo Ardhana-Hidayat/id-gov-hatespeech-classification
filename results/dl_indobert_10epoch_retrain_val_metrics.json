@@ -1,0 +1,236 @@
+{
+  "model_name": "Deep Learning: IndoBERT (indobenchmark/indobert-base-p1)",
+  "run_label": "IndoBERT 10-epoch rerun (selected lr only)",
+  "run_status": "completed",
+  "best_lr": 2e-05,
+  "epochs_run": 10,
+  "best_epoch": 8,
+  "batch_size": 16,
+  "max_length": 128,
+  "seed": 42,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "python_version": "3.14.7",
+  "torch_version": "2.11.0+cu128",
+  "transformers_version": "5.26.0",
+  "train_samples": 9105,
+  "val_samples": 1951,
+  "total_params": 124442882,
+  "trainable_params": 124442882,
+  "macro_f1": 0.8736368703042916,
+  "precision_hs": 0.8835078534031413,
+  "recall_hs": 0.8191747572815534,
+  "f1_hs": 0.8501259445843828,
+  "roc_auc": 0.9335803232225772,
+  "pr_auc": 0.8911221142443649,
+  "confusion_matrix": {
+    "tn": 1038,
+    "fp": 89,
+    "fn": 149,
+    "tp": 675
+  },
+  "training_seconds": 1581.47,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.4497410683891133,
+      "val_loss": 0.32458039721820614,
+      "val_macro_f1": 0.8680155821439628,
+      "val_prec_hs": 0.8614609571788413,
+      "val_rec_hs": 0.8300970873786407,
+      "val_roc_auc": 0.9385692964395551
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.28334750510212126,
+      "val_loss": 0.3164967865798181,
+      "val_macro_f1": 0.8716655860151613,
+      "val_prec_hs": 0.8442330558858502,
+      "val_rec_hs": 0.8616504854368932,
+      "val_roc_auc": 0.9460134518138196
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.15689421775640858,
+      "val_loss": 0.5916824191083119,
+      "val_macro_f1": 0.8540146592262003,
+      "val_prec_hs": 0.906158357771261,
+      "val_rec_hs": 0.75,
+      "val_roc_auc": 0.9350636624426046
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.08947150919306154,
+      "val_loss": 0.6297898231143908,
+      "val_macro_f1": 0.8661325836474589,
+      "val_prec_hs": 0.8440145102781137,
+      "val_rec_hs": 0.8470873786407767,
+      "val_roc_auc": 0.93904364193968
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.035428496648162146,
+      "val_loss": 0.9119906499993814,
+      "val_macro_f1": 0.8644477012430114,
+      "val_prec_hs": 0.8650385604113111,
+      "val_rec_hs": 0.816747572815534,
+      "val_roc_auc": 0.935214957658876
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.023321875293070695,
+      "val_loss": 0.8756941207634454,
+      "val_macro_f1": 0.8693396125326818,
+      "val_prec_hs": 0.8352803738317757,
+      "val_rec_hs": 0.8677184466019418,
+      "val_roc_auc": 0.9313367390012146
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.01347797745075445,
+      "val_loss": 0.9488457874743423,
+      "val_macro_f1": 0.8733582653359424,
+      "val_prec_hs": 0.8550548112058465,
+      "val_rec_hs": 0.8519417475728155,
+      "val_roc_auc": 0.9321933606705662
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.005593007263163118,
+      "val_loss": 1.0809604424781223,
+      "val_macro_f1": 0.8736368703042916,
+      "val_prec_hs": 0.8835078534031413,
+      "val_rec_hs": 0.8191747572815534,
+      "val_roc_auc": 0.9335803232225772
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0032837214702031974,
+      "val_loss": 1.1152122722805176,
+      "val_macro_f1": 0.8638413920178873,
+      "val_prec_hs": 0.8239355581127733,
+      "val_rec_hs": 0.8689320388349514,
+      "val_roc_auc": 0.9220474280890069
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0007936626317057905,
+      "val_loss": 1.1332993129054851,
+      "val_macro_f1": 0.8723758417417404,
+      "val_prec_hs": 0.86375,
+      "val_rec_hs": 0.8385922330097088,
+      "val_roc_auc": 0.9305781092512988
+    }
+  ],
+  "candidate_runs": [
+    {
+      "lr": 2e-05,
+      "epochs_run": 10,
+      "best_epoch": 8,
+      "best_val_macro_f1": 0.8736,
+      "training_seconds": 1581.47,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.4497410683891133,
+          "val_loss": 0.32458039721820614,
+          "val_macro_f1": 0.8680155821439628,
+          "val_prec_hs": 0.8614609571788413,
+          "val_rec_hs": 0.8300970873786407,
+          "val_roc_auc": 0.9385692964395551
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.28334750510212126,
+          "val_loss": 0.3164967865798181,
+          "val_macro_f1": 0.8716655860151613,
+          "val_prec_hs": 0.8442330558858502,
+          "val_rec_hs": 0.8616504854368932,
+          "val_roc_auc": 0.9460134518138196
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.15689421775640858,
+          "val_loss": 0.5916824191083119,
+          "val_macro_f1": 0.8540146592262003,
+          "val_prec_hs": 0.906158357771261,
+          "val_rec_hs": 0.75,
+          "val_roc_auc": 0.9350636624426046
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.08947150919306154,
+          "val_loss": 0.6297898231143908,
+          "val_macro_f1": 0.8661325836474589,
+          "val_prec_hs": 0.8440145102781137,
+          "val_rec_hs": 0.8470873786407767,
+          "val_roc_auc": 0.93904364193968
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.035428496648162146,
+          "val_loss": 0.9119906499993814,
+          "val_macro_f1": 0.8644477012430114,
+          "val_prec_hs": 0.8650385604113111,
+          "val_rec_hs": 0.816747572815534,
+          "val_roc_auc": 0.935214957658876
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.023321875293070695,
+          "val_loss": 0.8756941207634454,
+          "val_macro_f1": 0.8693396125326818,
+          "val_prec_hs": 0.8352803738317757,
+          "val_rec_hs": 0.8677184466019418,
+          "val_roc_auc": 0.9313367390012146
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.01347797745075445,
+          "val_loss": 0.9488457874743423,
+          "val_macro_f1": 0.8733582653359424,
+          "val_prec_hs": 0.8550548112058465,
+          "val_rec_hs": 0.8519417475728155,
+          "val_roc_auc": 0.9321933606705662
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.005593007263163118,
+          "val_loss": 1.0809604424781223,
+          "val_macro_f1": 0.8736368703042916,
+          "val_prec_hs": 0.8835078534031413,
+          "val_rec_hs": 0.8191747572815534,
+          "val_roc_auc": 0.9335803232225772
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.0032837214702031974,
+          "val_loss": 1.1152122722805176,
+          "val_macro_f1": 0.8638413920178873,
+          "val_prec_hs": 0.8239355581127733,
+          "val_rec_hs": 0.8689320388349514,
+          "val_roc_auc": 0.9220474280890069
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.0007936626317057905,
+          "val_loss": 1.1332993129054851,
+          "val_macro_f1": 0.8723758417417404,
+          "val_prec_hs": 0.86375,
+          "val_rec_hs": 0.8385922330097088,
+          "val_roc_auc": 0.9305781092512988
+        }
+      ]
+    }
+  ],
+  "checkpoint_path": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\models\\indobert_10epoch_retrain.pt",
+  "source_run_note": "Rerun of the selected lr=2e-5 configuration after the original 10-epoch checkpoint could not be located. The original run is recorded separately in results/dl_indobert_10epoch_val_metrics.json.",
+  "test_set_used": false,
+  "canonical_checkpoint_path": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\models\\indobert.pt",
+  "canonical_checkpoint_sha256": "3f5fad44794c93e1fff461493cf0b88c2d9138e8e6c39858b8dfb7f095047fc0",
+  "canonical_checkpoint_size_bytes": 497840921,
+  "validation_evaluation_batch_size": 16,
+  "original_run_metrics_path": "results/dl_indobert_10epoch_val_metrics.json",
+  "threshold_result_path": "results/indobert_10epoch_threshold_validation.json",
+  "canonical_checkpoint_note": "Salinan identik dari checkpoint retrain; dipakai sebagai checkpoint final dan untuk evaluasi threshold validation."
+}

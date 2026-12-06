@@ -71,6 +71,8 @@ Test set dibuka satu kali setelah seluruh konfigurasi dan threshold dibekukan pa
 
 IndoBERT mencapai seluruh target proyek pada test set: Macro F1 ≥ 0,85, ROC-AUC ≥ 0,88, dan Precision HS ≥ 0,85. Pada threshold 0,40 (dipilih dari validation), IndoBERT menghasilkan Macro F1 0,8779, Precision HS 0,8549, dan Recall HS 0,8642.
 
+> **Catatan provenance:** angka test IndoBERT di atas berasal dari checkpoint historis **4 epoch** (`lr=3e-5`, `models/indobert_best.pt`). Checkpoint final run ulang **10 epoch** (`models/indobert.pt`) hanya memiliki evaluasi validation: Macro F1 0,8736, Precision HS 0,8835, Recall HS 0,8192 pada threshold 0,50; threshold final validation 0,00184268 menghasilkan Precision HS 0,8509 dan Recall HS 0,8519. Metrik test untuk checkpoint final run ulang belum dievaluasi. Detail ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md).
+
 ---
 
 ## Arsitektur Tiga Model

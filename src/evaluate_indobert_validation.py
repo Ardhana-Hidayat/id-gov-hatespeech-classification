@@ -1,6 +1,7 @@
 """Evaluate the selected IndoBERT checkpoint and choose a threshold on validation only."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -37,8 +38,21 @@ def parse_args() -> argparse.Namespace:
         default=ROOT / "results" / "indobert_10epoch_threshold_validation.json",
         help="Path for aggregate validation threshold results.",
     )
+    parser.add_argument(
+        "--run-label",
+        default="IndoBERT validation threshold",
+        help="Human-readable label stored in the output JSON.",
+    )
     parser.add_argument("--batch-size", type=int, default=16)
     return parser.parse_args()
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as input_file:
+        for chunk in iter(lambda: input_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def main() -> None:
@@ -155,8 +169,11 @@ def main() -> None:
 
     result = {
         "model_name": MODEL_NAME,
+        "run_label": args.run_label,
         "checkpoint": str(args.checkpoint.resolve()),
+        "checkpoint_sha256": sha256_file(args.checkpoint),
         "validation_data": str(args.validation_data.resolve()),
+        "validation_data_sha256": sha256_file(args.validation_data),
         "validation_samples": int(len(labels)),
         "positive_label": "HS (1)",
         "device": str(device),
