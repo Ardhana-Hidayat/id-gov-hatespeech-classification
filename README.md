@@ -61,7 +61,7 @@ Dari 13.169 baris mentah: 28 baris berlabel konflik dan 126 duplikat teks dibuan
 
 ## Hasil Akhir pada Test Set (N = 1.952)
 
-Test set dibuka satu kali setelah seluruh konfigurasi dan threshold dibekukan pada validation set. Angka lengkap, confusion matrix, dan error analysis ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md).
+Test set digunakan untuk evaluasi historis checkpoint 4 epoch. Setelah seluruh konfigurasi dan threshold run ulang dibekukan pada validation set, checkpoint final run ulang dievaluasi satu kali secara deskriptif pada test yang sama; karena test telah dipakai sebelumnya, hasil run ulang bukan holdout independen. Angka lengkap, confusion matrix, dan error analysis ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md).
 
 | Model | Accuracy | Macro F1 | Precision HS | Recall HS | ROC-AUC | PR-AUC |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -69,9 +69,9 @@ Test set dibuka satu kali setelah seluruh konfigurasi dan threshold dibekukan pa
 | Advanced: XGBoost + SVD-200 | 0,8289 | 0,8239 | 0,8073 | 0,7818 | 0,9095 | 0,8936 |
 | **Deep Learning: IndoBERT** | **0,8791** | **0,8762** | **0,8552** | **0,8594** | **0,9420** | **0,9121** |
 
-IndoBERT mencapai seluruh target proyek pada test set: Macro F1 ≥ 0,85, ROC-AUC ≥ 0,88, dan Precision HS ≥ 0,85. Pada threshold 0,40 (dipilih dari validation), IndoBERT menghasilkan Macro F1 0,8779, Precision HS 0,8549, dan Recall HS 0,8642.
+IndoBERT historis 4 epoch mencapai seluruh target proyek pada test set: Macro F1 ≥ 0,85, ROC-AUC ≥ 0,88, dan Precision HS ≥ 0,85. Pada threshold 0,40 (dipilih dari validation), IndoBERT menghasilkan Macro F1 0,8779, Precision HS 0,8549, dan Recall HS 0,8642.
 
-> **Catatan provenance:** angka test IndoBERT di atas berasal dari checkpoint historis **4 epoch** (`lr=3e-5`, `models/indobert_best.pt`). Checkpoint final run ulang **10 epoch** (`models/indobert.pt`) hanya memiliki evaluasi validation: Macro F1 0,8736, Precision HS 0,8835, Recall HS 0,8192 pada threshold 0,50; threshold final validation 0,00184268 menghasilkan Precision HS 0,8509 dan Recall HS 0,8519. Metrik test untuk checkpoint final run ulang belum dievaluasi. Detail ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md).
+> **Catatan provenance:** angka test IndoBERT di atas berasal dari checkpoint historis **4 epoch** (`lr=3e-5`, `models/indobert_best.pt`). Checkpoint final run ulang **10 epoch** (`models/indobert.pt`) memiliki evaluasi validation: Macro F1 0,8736, Precision HS 0,8835, Recall HS 0,8192 pada threshold 0,50; threshold final validation 0,00184268 menghasilkan Precision HS 0,8509 dan Recall HS 0,8519. Checkpoint ini juga dievaluasi satu kali secara deskriptif pada test set (6 Desember 2026, 1.952 sampel, `device: cuda`): pada threshold 0,50 Macro F1 0,8703, Precision HS 0,8737, Recall HS 0,8218; pada threshold validation 0,00184268 Macro F1 0,8732, Precision HS 0,8483, Recall HS 0,8606. Karena test yang sama telah dipakai untuk run historis 4 epoch, hasil run ulang bersifat deskriptif dan bukan estimasi holdout independen. Detail ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md), Bab 7.2.3.1.
 
 ---
 

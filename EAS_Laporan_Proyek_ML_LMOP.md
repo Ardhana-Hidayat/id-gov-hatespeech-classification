@@ -42,7 +42,7 @@ L (Learning Problem) ──► M (Model Design) ──► O (Optimization) ─�
        └─────────────── iterasi / perbaikan berdasarkan hasil evaluasi ────┘
 ```
 
-Proyek ini melewati satu siklus L → M → O → P dan melakukan iterasi berdasarkan validation set: memperbaiki representasi fitur XGBoost (SVD 100 → 200), menambahkan pembobotan kelas dan *warmup* pada IndoBERT, serta menetapkan kebijakan *decision threshold* untuk melindungi kritik warga yang sah. Test set telah digunakan untuk evaluasi model IndoBERT dari run 4 epoch terdahulu. Hasil run awal dan run ulang 10 epoch hanya tersedia untuk validation; hasil test historis tidak boleh dianggap sebagai evaluasi checkpoint final run ulang.
+Proyek ini melewati satu siklus L → M → O → P dan melakukan iterasi berdasarkan validation set: memperbaiki representasi fitur XGBoost (SVD 100 → 200), menambahkan pembobotan kelas dan *warmup* pada IndoBERT, serta menetapkan kebijakan *decision threshold* untuk melindungi kritik warga yang sah. Test set telah digunakan untuk evaluasi historis model IndoBERT 4 epoch, lalu dipakai sekali lagi untuk evaluasi deskriptif checkpoint final run ulang 10 epoch setelah seluruh keputusan training dan threshold dibekukan pada validation. Karena test yang sama telah pernah diperiksa, hasil run ulang bukan estimasi holdout yang sepenuhnya independen; hasil test historis 4 epoch tetap tidak boleh dianggap sebagai hasil checkpoint final run ulang tanpa caveat tersebut.
 
 ---
 
@@ -89,7 +89,7 @@ Secara metodologis, proyek ini mengikuti praktik *supervised binary text classif
 
 ### 2.3 Ringkasan Alur Lifecycle Proyek
 
-Proyek dimulai dari perumusan masalah moderasi konten pemerintah dan pemilihan dataset Twitter Indonesia yang relevan dengan SDG 16 (**L**). Data dipahami melalui EDA, dibersihkan, dinormalisasi, dan dibagi secara stratified menjadi train/validation/test dengan protokol anti-leakage (**L**). Tiga model dirancang dengan justifikasi hypothesis space dan inductive bias masing-masing (**M**), lalu dioptimasi melalui Grid Search, Randomized Search, early stopping, pembobotan kelas, warmup, dan threshold tuning (**O**). Test set digunakan untuk evaluasi historis 4 epoch, dilengkapi confusion matrix, error analysis, dan perbandingan tiga model (**P**). Fine-tuning 10 epoch (run awal dan run ulang) hanya menggunakan validation; hasilnya belum memiliki evaluasi test yang sebanding. Temuan evaluasi historis—terutama information bottleneck pada SVD dan precision kelas HS yang pada tahap awal belum mencapai target—memicu iterasi perbaikan pada tahap **M** dan **O**, yang didokumentasikan pada Bab 7.5.
+Proyek dimulai dari perumusan masalah moderasi konten pemerintah dan pemilihan dataset Twitter Indonesia yang relevan dengan SDG 16 (**L**). Data dipahami melalui EDA, dibersihkan, dinormalisasi, dan dibagi secara stratified menjadi train/validation/test dengan protokol anti-leakage (**L**). Tiga model dirancang dengan justifikasi hypothesis space dan inductive bias masing-masing (**M**), lalu dioptimasi melalui Grid Search, Randomized Search, early stopping, pembobotan kelas, warmup, dan threshold tuning (**O**). Test set digunakan untuk evaluasi historis 4 epoch, dilengkapi confusion matrix, error analysis, dan perbandingan tiga model (**P**). Fine-tuning 10 epoch (run awal) hanya menggunakan validation; checkpoint final run ulang 10 epoch kemudian dievaluasi satu kali secara deskriptif pada test yang sama setelah checkpoint dan threshold validation dikunci. Hasil tersebut dilaporkan terpisah di Bab 7.2.3.1 dengan caveat bahwa test telah digunakan sebelumnya. Temuan evaluasi historis—terutama information bottleneck pada SVD dan precision kelas HS yang pada tahap awal belum mencapai target—memicu iterasi perbaikan pada tahap **M** dan **O**, yang didokumentasikan pada Bab 7.5.
 
 ---
 
@@ -156,9 +156,10 @@ dengan $\Omega(\theta)$ adalah penalti kompleksitas (L2 untuk Logistic Regressio
 - ✅ Bobot checkpoint final tersedia di `models/indobert.pt`; file ini berasal dari **run ulang** konfigurasi terpilih `lr=2e-5` (best epoch 8), bukan checkpoint run awal yang tidak ditemukan. Provenance dan hash dicatat di `results/dl_indobert_10epoch_retrain_val_metrics.json`.
 - ✅ Plot loss dan metrik aktual kedua kandidat run awal 10 epoch tersedia di `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`. Plot run ulang final tersedia di `docs/figures/fig12_indobert_10epoch_retrain_loss.png` dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
 - ✅ Threshold final sudah dihitung dari validation saja menggunakan checkpoint run ulang: threshold `0,00184268`, Precision HS `0,8509`, Recall HS `0,8519`, Macro F1 `0,8713`; `target_met: true`, `test_set_used: false`. Artefak: `results/indobert_10epoch_threshold_validation.json`.
-- ⏳ Asistensi Checkpoint 3 belum dikonfirmasi terlaksana; bahan diskusi tersedia pada `docs/checkpoint-3-indobert-assistance.md`.
+- ✅ Evaluasi test deskriptif checkpoint final run ulang selesai dijalankan satu kali pada 6 Desember 2026 memakai `src/evaluate_indobert_final_test.py`: 1.952 sampel, `device: cuda`, hash checkpoint `3f5fad44...047fc0`, waktu inferensi 17,71 detik. Hasil tersimpan di `results/indobert_10epoch_retrain_test_metrics.json` dan dilaporkan terpisah di Bab 7.2.3.1.
+- ⏳ Asistensi Checkpoint 3 belum dikonfirmasi terlaksana; bahan diskusi dan hasil test aktual tersedia pada `docs/checkpoint-3-indobert-assistance.md`.
 
-> Catatan status: metrik test di Bab 7 berasal dari model run historis 4 epoch, bukan run awal maupun run ulang 10 epoch. Run 10 epoch hanya memiliki hasil validation pada artefak saat ini; jangan atribusikan metrik test historis kepadanya. Checkpoint run awal 10 epoch tidak tersedia, sehingga run ulang dipakai untuk evaluasi threshold final. Asistensi Checkpoint 3 masih menunggu penyelesaian.
+> Catatan status: metrik test di bagian utama Bab 7.2.3 dan tabel perbandingan Bab 7.3 tetap berasal dari model run historis 4 epoch. Checkpoint final run ulang 10 epoch memiliki evaluasi test deskriptif tersendiri di Bab 7.2.3.1; angka tersebut tidak boleh digabungkan ke tabel perbandingan seolah-olah merupakan eksperimen holdout independen, karena test yang sama telah dipakai untuk run historis 4 epoch. Checkpoint run awal 10 epoch tidak tersedia, sehingga run ulang dipakai untuk evaluasi threshold final. Asistensi Checkpoint 3 masih menunggu penyelesaian.
 
 ---
 
@@ -340,7 +341,7 @@ Strategi pembagian dua tahap: 70% train vs 30% sementara, lalu 30% dibagi dua sa
 | Test | 1.952 | 15.0% | 825 | 42.26% |
 | **Total** | **13.008** | **100%** | **5.497** | **42.26%** |
 
-Test set disegel sampai evaluasi akhir. `split_manifest.json` mencatat seed, jumlah baris, dan SHA-256 teks test (`def61278…9b06e`) sehingga perubahan tak sengaja dapat dideteksi. Validation set digunakan untuk hyperparameter tuning, early stopping, pemilihan checkpoint, dan pemilihan threshold; test set hanya dibaca sekali pada Bab 7.
+Test set disegel sampai evaluasi akhir. `split_manifest.json` mencatat seed, jumlah baris, dan SHA-256 teks test (`def61278…9b06e`) sehingga perubahan tak sengaja dapat dideteksi. Validation set digunakan untuk hyperparameter tuning, early stopping, pemilihan checkpoint, dan pemilihan threshold. Test set dibaca untuk evaluasi historis 4 epoch di Bab 7, lalu sekali lagi untuk evaluasi deskriptif checkpoint run ulang setelah seluruh keputusan dibekukan (Bab 7.2.3.1); test tidak dipakai untuk tuning.
 
 ### 5.5 Data Balancing
 
@@ -840,7 +841,7 @@ for epoch in range(10):
 
 **Artefak hasil run awal:** `results/dl_indobert_10epoch_val_metrics.json` mencatat riwayat lengkap, metrik checkpoint terbaik, dan waktu training untuk kedua kandidat. Checkpoint run awal (`lr=2e-5`, epoch 2) tidak tersedia saat finalisasi. Plot loss dan metrik kedua kandidat dari riwayat run awal tersedia di `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`.
 
-**Artefak hasil run ulang final:** `results/dl_indobert_10epoch_retrain_val_metrics.json` mencatat riwayat dan metrik run ulang; checkpoint final tersimpan di `models/indobert.pt` (salinan dari `models/indobert_10epoch_retrain.pt`, SHA-256 `3f5fad44...047fc0`). Threshold validation tersimpan di `results/indobert_10epoch_threshold_validation.json`. Plot run ulang tersedia di `docs/figures/fig12_indobert_10epoch_retrain_loss.png` dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
+**Artefak hasil run ulang final:** `results/dl_indobert_10epoch_retrain_val_metrics.json` mencatat riwayat dan metrik run ulang; checkpoint final tersimpan di `models/indobert.pt` (salinan dari `models/indobert_10epoch_retrain.pt`, SHA-256 `3f5fad44...047fc0`). Threshold validation tersimpan di `results/indobert_10epoch_threshold_validation.json`; hasil test deskriptif tersimpan di `results/indobert_10epoch_retrain_test_metrics.json`. Plot run ulang tersedia di `docs/figures/fig12_indobert_10epoch_retrain_loss.png` dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
 
 **Riwayat Training run awal 10 epoch (historis):**
 
@@ -864,11 +865,13 @@ for epoch in range(10):
 - **Overfitting:** Indikasinya kuat. Train loss turun dari 0.4570 menjadi 0.0011, sedangkan validation loss minimum pada epoch 2 (0.3256) lalu meningkat hingga 1.1923 pada epoch 10.
 - **Konvergensi/checkpoint:** Validation Macro F1 tertinggi adalah 0.8764 pada epoch 2; setelah itu metrik berfluktuasi dan tidak kembali mencapai puncak tersebut. Pemilihan checkpoint epoch 2 lebih tepat daripada memakai bobot epoch terakhir.
 - **Target precision dan threshold (run awal):** Checkpoint run awal (`lr=2e-5`, epoch 2) memiliki Precision HS 0.8483 pada threshold 0.50, sedikit di bawah target 0.85. Kandidat `lr=3e-5` pada checkpoint Macro F1 terbaiknya (epoch 6) memiliki Precision HS 0.8610. Threshold final tidak dihitung dari checkpoint run awal karena checkpoint tersebut tidak tersedia; evaluasi threshold final menggunakan checkpoint run ulang.
-- **Batas interpretasi:** Hasil test pada Bab 7 berasal dari run historis 4 epoch. Run awal dan run ulang 10 epoch hanya memiliki metrik validation; tidak ada evaluasi test baru yang dapat dipasangkan dengan checkpoint final run ulang.
+- **Batas interpretasi:** Hasil test utama di Bab 7.2.3 dan perbandingan tiga model di Bab 7.3 tetap berasal dari run historis 4 epoch. Checkpoint final run ulang 10 epoch memiliki evaluasi test deskriptif satu kali di Bab 7.2.3.1, tetapi test yang sama telah dipakai run historis; hasilnya bukan holdout independen. Run awal 10 epoch tetap tidak memiliki checkpoint maupun evaluasi test.
 
 **Run ulang final dan threshold validation:**
 
-Karena checkpoint run awal tidak tersedia, konfigurasi `lr=2e-5` dijalankan ulang pada RTX 3050 6GB dengan seed 42 dan split yang sama. Checkpoint terbaik run ulang berada pada epoch 8 dengan Validation Macro F1 **0.8736**, Precision HS **0.8835**, Recall HS **0.8192**, ROC-AUC **0.9336**, dan PR-AUC **0.8911** pada threshold 0.50 (TN=1.038, FP=89, FN=149, TP=675). Threshold final dipilih hanya dari validation: **0.00184268** dengan Precision HS **0.8509**, Recall HS **0.8519**, Macro F1 **0.8713**, dan confusion matrix TN=1.004, FP=123, FN=122, TP=702. Target Precision HS `>= 0.85` tercapai pada validation (`target_met: true`); `test_set_used: false`. Threshold yang sangat rendah mencerminkan distribusi probabilitas dengan class weighting, bukan persentase data. Detail hasil dan trade-off ada pada Bab 6.5.6 dan 7.2.3.
+Karena checkpoint run awal tidak tersedia, konfigurasi `lr=2e-5` dijalankan ulang pada RTX 3050 6GB dengan seed 42 dan split yang sama. Checkpoint terbaik run ulang berada pada epoch 8 dengan Validation Macro F1 **0.8736**, Precision HS **0.8835**, Recall HS **0.8192**, ROC-AUC **0.9336**, dan PR-AUC **0.8911** pada threshold 0.50 (TN=1.038, FP=89, FN=149, TP=675). Threshold final dipilih hanya dari validation: **0.00184268** dengan Precision HS **0.8509**, Recall HS **0.8519**, Macro F1 **0.8713**, dan confusion matrix TN=1.004, FP=123, FN=122, TP=702. Target Precision HS `>= 0.85` tercapai pada validation (`target_met: true`); `test_set_used: false`. Threshold yang sangat rendah mencerminkan distribusi probabilitas dengan class weighting, bukan persentase data. Detail hasil dan trade-off ada pada Bab 6.5.6 dan 7.2.3.1.
+
+**Evaluasi test deskriptif (6 Desember 2026):** Setelah checkpoint dan threshold validation dikunci, checkpoint run ulang dievaluasi satu kali pada 1.952 sampel test memakai `src/evaluate_indobert_final_test.py` pada `device: cuda` (RTX 3050 6GB). Waktu inferensi loop 17,71 detik; hash checkpoint `3f5fad44...047fc0` dan hash test `487f4b2e...192fd2` cocok dengan artefak. Pada threshold default 0,50: Accuracy 0,8745, Macro F1 0,8703, Precision HS 0,8737, Recall HS 0,8218, F1 HS 0,8470, ROC-AUC 0,9397, PR-AUC 0,9150 (TN=1.029, FP=98, FN=147, TP=678). Pada threshold validation 0,00184268: Accuracy 0,8760, Macro F1 0,8732, Precision HS 0,8483, Recall HS 0,8606, F1 HS 0,8544, ROC-AUC dan PR-AUC sama (TN=1.000, FP=127, FN=115, TP=710). Target Precision HS 0,85 terpenuhi pada validation (0,8509), tetapi pada test turun menjadi 0,8483 di operating point tersebut; pada threshold 0,50 precision test 0,8737 tetapi recall 0,8218. Test tidak dipakai untuk training, pemilihan checkpoint, maupun pemilihan threshold. Detail dan caveat ada di Bab 7.2.3.1.
 
 #### 6.3.7 Model Summary
 
@@ -908,7 +911,7 @@ Karena tugas ini adalah klasifikasi biner dengan distribusi kelas yang tidak sei
 
 ### 7.2 Hasil Evaluasi Model (pada Test Set)
 
-> **Batas protokol evaluasi.** Test set (`test.csv`, N = 1.952; 1.127 Non-HS dan 825 HS) digunakan satu kali untuk evaluasi historis model IndoBERT 4 epoch. Setelah evaluasi tersebut, run awal 10 epoch dan run ulang final 10 epoch dilakukan dengan keputusan training dan pemilihan checkpoint/threshold berbasis validation saja; test tidak digunakan pada run 10 epoch. Karena test telah pernah diperiksa, metriknya hanya mendukung klaim performa checkpoint historis 4 epoch dan tidak menjadi estimasi test independen bagi checkpoint final run ulang. Beberapa threshold test di Bab 7.2.3 dihitung dari probabilitas run historis yang sama, bukan evaluasi terpisah.
+> **Batas protokol evaluasi.** Test set (`test.csv`, N = 1.952; 1.127 Non-HS dan 825 HS) digunakan untuk evaluasi historis model IndoBERT 4 epoch. Setelah seluruh keputusan training dan threshold run ulang 10 epoch dibekukan pada validation, checkpoint final run ulang dievaluasi satu kali secara deskriptif pada test yang sama (Bab 7.2.3.1). Karena test telah pernah diperiksa, hasil run ulang tidak menjadi estimasi holdout yang sepenuhnya independen dan tidak dipakai untuk memilih checkpoint atau threshold. Metrik test 4 epoch tetap menjadi dasar perbandingan tiga model di Bab 7.3; beberapa threshold test di Bab 7.2.3 juga dihitung dari probabilitas run historis yang sama, bukan evaluasi terpisah.
 
 #### 7.2.1 Model 1 (Baseline)
 
@@ -982,9 +985,9 @@ Berbeda dari validation, threshold 0.55 **tidak** mencapai Precision HS ≥ 0.85
 
 Fitur `abusive_lexicon_count` (peringkat 3), `user_mention_count` (peringkat 5), dan `char_length` (peringkat 8) masuk jajaran teratas. Namun, komponen SVD tetap mendominasi gain (93.78%), sehingga interpretasi kata-level tidak sekuat baseline.
 
-#### 7.2.3 Model 3 (Deep Learning — validation final dan test historis 4 epoch)
+#### 7.2.3 Model 3 (Deep Learning — validation final 10 epoch dan test historis 4 epoch)
 
-> Hasil test berikut berasal dari checkpoint historis 4 epoch (`lr=3e-5`), bukan run awal atau run ulang 10 epoch (`lr=2e-5`). Run 10 epoch hanya menyediakan hasil validation; metrik test untuk checkpoint final run ulang belum tersedia.
+> Hasil test pada bagian ini berasal dari checkpoint historis 4 epoch (`lr=3e-5`), bukan run awal atau run ulang 10 epoch (`lr=2e-5`). Hasil validation checkpoint final run ulang 10 epoch disajikan lebih dahulu; evaluasi test deskriptif checkpoint run ulang disajikan terpisah pada Bab 7.2.3.1.
 
 **Hasil validation final — run ulang 10 epoch (`lr=2e-5`, checkpoint epoch 8):**
 
@@ -1004,7 +1007,7 @@ Confusion matrix validation pada threshold 0.50 adalah TN=1.038, FP=89, FN=149, 
 
 Bagian test di bawah serta tabel validation-vs-test selanjutnya tetap merujuk pada run historis 4 epoch.
 
-**Metrik test set (threshold 0.50):**
+**Metrik test set — checkpoint historis 4 epoch (threshold 0.50):**
 
 | Metrik | Nilai |
 | :---- | ---: |
@@ -1016,7 +1019,7 @@ Bagian test di bawah serta tabel validation-vs-test selanjutnya tetap merujuk pa
 | ROC-AUC | **0.9420** |
 | PR-AUC | **0.9121** |
 
-**Confusion matrix test (threshold 0.50):**
+**Confusion matrix test — checkpoint historis 4 epoch (threshold 0.50):**
 
 | Aktual \ Prediksi | Non-HS (0) | HS (1) |
 | :---- | ---: | ---: |
@@ -1074,17 +1077,75 @@ Untuk run historis 4 epoch, dengan aturan “pilih recall tertinggi selama Preci
 - **FP (6–8):** Kritik kebijakan/analisis politik yang memuat nama tokoh dan kata identitas (`Cina`, `komunis`, `jokowi`, `prabowo`) sering dianggap kebencian. Model belum cukup membedakan *reported speech* dan analisis politik dari serangan langsung.
 - **FN (9–10):** Slur yang dibingkai sebagai lelucon (`mata s****, lucu2an`) dan serangan terhadap agama yang dirumuskan sebagai opini (`agama SEKSIS`) lolos. Ini menunjukkan bahwa sarkasme, humor, dan serangan implisit masih menjadi titik lemah.
 
+##### 7.2.3.1 Evaluasi Deskriptif Checkpoint Run Ulang 10 Epoch (Test Set)
+
+> Evaluasi ini merupakan evaluasi deskriptif satu kali terhadap checkpoint IndoBERT run ulang 10 epoch. Test set yang sama sebelumnya telah digunakan untuk evaluasi checkpoint historis 4 epoch, sehingga hasil ini bukan estimasi holdout yang sepenuhnya independen. Test tidak digunakan untuk training, pemilihan checkpoint, maupun pemilihan threshold; threshold operasi berasal dari validation.
+
+Evaluasi dijalankan pada 6 Desember 2026 setelah checkpoint dan threshold validation dikunci. Script `src/evaluate_indobert_final_test.py` memuat `models/indobert_10epoch_retrain.pt`, memverifikasi hash checkpoint terhadap artefak threshold, lalu melakukan inferensi satu kali pada `data/processed/test.csv`.
+
+| Item | Nilai |
+| :---- | :---- |
+| Run | IndoBERT 10-epoch rerun, `lr=2e-5`, best epoch 8 |
+| Checkpoint | `models/indobert_10epoch_retrain.pt` |
+| SHA-256 checkpoint | `3f5fad44794c93e1fff461493cf0b88c2d9138e8e6c39858b8dfb7f095047fc0` |
+| SHA-256 test | `487f4b2e21af92de2b34d629a0af5ed8e119998fb66ae3095177db479e192fd2` |
+| Sampel test | 1.952 (1.127 Non-HS; 825 HS) |
+| Perangkat | `cuda` — NVIDIA GeForce RTX 3050 6GB Laptop GPU |
+| Waktu inferensi | 17,71 detik (loop inferensi termasuk tokenisasi; tanpa pemuatan model) |
+| Threshold validation | `0,0018426768947392702` (dibulatkan `0,00184268`) |
+| Flag | `test_used_for_threshold_selection: false`; `test_previously_seen_for_historical_4epoch_checkpoint: true` |
+
+**Operating point 1 — threshold default `0.50`:**
+
+| Metrik | Nilai |
+| :---- | ---: |
+| Accuracy | 0.8745 |
+| Macro F1 | 0.8703 |
+| Precision HS | 0.8737 |
+| Recall HS | 0.8218 |
+| F1 HS | 0.8470 |
+| ROC-AUC | 0.9397 |
+| PR-AUC | 0.9150 |
+
+| Aktual \ Prediksi | Non-HS (0) | HS (1) |
+| :---- | ---: | ---: |
+| Non-HS (0) | **1029** (TN) | **98** (FP) |
+| HS (1) | **147** (FN) | **678** (TP) |
+
+**Operating point 2 — threshold validation `0,00184268`:**
+
+| Metrik | Nilai |
+| :---- | ---: |
+| Accuracy | 0.8760 |
+| Macro F1 | 0.8732 |
+| Precision HS | 0.8483 |
+| Recall HS | 0.8606 |
+| F1 HS | 0.8544 |
+| ROC-AUC | 0.9397 |
+| PR-AUC | 0.9150 |
+
+| Aktual \ Prediksi | Non-HS (0) | HS (1) |
+| :---- | ---: | ---: |
+| Non-HS (0) | **1000** (TN) | **127** (FP) |
+| HS (1) | **115** (FN) | **710** (TP) |
+
+Dibandingkan threshold `0.50`, threshold validation menangkap **32 ujaran kebencian tambahan** (TP 710 vs 678) dengan biaya **29 false positive tambahan** (FP 127 vs 98). Recall HS naik dari 0.8218 menjadi 0.8606, Precision HS turun dari 0.8737 menjadi 0.8483, dan Macro F1 naik tipis dari 0.8703 menjadi 0.8732. Precision HS pada test di operating point ini berada sedikit di bawah target 0.85, meskipun precision pada validation untuk threshold yang sama adalah 0.8509. Pada threshold `0.50`, precision test 0.8737 tetapi recall test 0.8218.
+
+**Perbandingan indikatif dengan hasil historis 4 epoch (bukan eksperimen independen):** Pada threshold `0.50`, checkpoint historis 4 epoch mencatat Macro F1 0.8762, Precision HS 0.8552, dan Recall HS 0.8594; checkpoint run ulang 10 epoch mencatat Macro F1 0.8703, Precision HS 0.8737, dan Recall HS 0.8218. Run ulang memiliki precision lebih tinggi (+0.0185) tetapi recall lebih rendah (−0.0376) dan Macro F1 sedikit lebih rendah (−0.0059). Selisih ini bersifat deskriptif karena kedua checkpoint dievaluasi pada test set yang sama yang telah pernah diperiksa; angka historis 4 epoch tetap menjadi dasar perbandingan tiga model di Bab 7.3.
+
+**Artefak:** `results/indobert_10epoch_retrain_test_metrics.json` (metadata, kedua operating point, dan confusion matrix). Artefak threshold validation tidak diubah oleh evaluasi ini.
+
 ### 7.3 Perbandingan Ketiga Model
 
-**Tabel Perbandingan (test set, threshold 0.50):**
+**Tabel Perbandingan (test set, threshold 0.50; angka IndoBERT = checkpoint historis 4 epoch):**
 
 | Model | Accuracy | Precision HS | Recall HS | F1 HS | Macro F1 | ROC-AUC | PR-AUC | Training Time | Inference Time (1.952 baris) |
 | :---- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Baseline (LogReg + TF-IDF) | 0.8345 | 0.8031 | 0.8061 | 0.8046 | 0.8306 | 0.9147 | 0.8905 | **0.86 s** (CPU) | **0.071 s** (CPU) |
 | Advanced (XGBoost + SVD-200) | 0.8289 | 0.8073 | 0.7818 | 0.7943 | 0.8239 | 0.9095 | 0.8936 | 11.58 s (CPU) | **0.003 s** (CPU) |
-| **Deep Learning (IndoBERT)** | **0.8791** | **0.8552** | **0.8594** | **0.8573** | **0.8762** | **0.9420** | **0.9121** | 656.91 s (GPU RTX 3050) | 12.43 s (GPU) |
+| **Deep Learning (IndoBERT, checkpoint historis 4 epoch)** | **0.8791** | **0.8552** | **0.8594** | **0.8573** | **0.8762** | **0.9420** | **0.9121** | 656.91 s (GPU RTX 3050) | 12.43 s (GPU) |
 
-*Catatan: waktu training dan inference diukur pada lingkungan yang berbeda (CPU untuk model klasik, GPU untuk IndoBERT). Inference time mencakup forward pass model, bukan tokenisasi/praproses teks. Untuk perbandingan adil pada perangkat yang sama, baseline dan advanced jauh lebih murah, sedangkan IndoBERT membutuhkan GPU untuk throughput yang wajar (6.37 ms/sample).*
+*Catatan: waktu training dan inference diukur pada lingkungan yang berbeda (CPU untuk model klasik, GPU untuk IndoBERT). Inference time mencakup forward pass model, bukan tokenisasi/praproses teks. Untuk perbandingan adil pada perangkat yang sama, baseline dan advanced jauh lebih murah, sedangkan IndoBERT membutuhkan GPU untuk throughput yang wajar (6.37 ms/sample). Hasil test deskriptif checkpoint run ulang 10 epoch tidak dimasukkan ke tabel ini karena test set sudah pernah dipakai untuk evaluasi historis; hasil tersebut dilaporkan terpisah di Bab 7.2.3.1.*
 
 **Artefak:** Tabel di atas juga tersedia dalam bentuk mesin-terbaca di `results/final_test_metrics_summary.csv`; metrik mentah per model ada di `results/final_test_metrics_classical.json` dan `results/final_test_metrics_indobert.json`. Rekap `results/metrics_summary.csv` tetap merujuk pada eksperimen tuning validation (Colab), bukan evaluasi test final.
 
@@ -1098,7 +1159,7 @@ Untuk run historis 4 epoch, dengan aturan “pilih recall tertinggi selama Preci
 
 ### 7.4 Analisis Hasil
 
-**1. Model Terbaik pada evaluasi test historis:** **IndoBERT run 4 epoch** mencatat Macro F1 **0.8762**, ROC-AUC **0.9420**, PR-AUC **0.9121**, Precision HS **0.8552**, dan Recall HS **0.8594**; hasil ini unggul **+0.0456 Macro F1** dari baseline dan **+0.0523** dari advanced. Angka tersebut bukan evaluasi checkpoint final run ulang 10 epoch, yang saat ini hanya memiliki hasil validation.
+**1. Model Terbaik pada evaluasi test historis:** **IndoBERT run 4 epoch** mencatat Macro F1 **0.8762**, ROC-AUC **0.9420**, PR-AUC **0.9121**, Precision HS **0.8552**, dan Recall HS **0.8594**; hasil ini unggul **+0.0456 Macro F1** dari baseline dan **+0.0523** dari advanced. Angka tersebut tetap menjadi hasil test historis dan dasar perbandingan tiga model. Checkpoint final run ulang 10 epoch memiliki evaluasi test deskriptif terpisah: Macro F1 0.8703, Precision HS 0.8737, dan Recall HS 0.8218 pada threshold 0.50; Macro F1 0.8732, Precision HS 0.8483, dan Recall HS 0.8606 pada threshold validation. Karena test yang sama telah dipakai untuk run historis, kedua set angka tidak boleh digabungkan sebagai eksperimen independen.
 
 **2. Perbandingan dengan Baseline:** Baseline Logistic Regression tetap kompetitif (Macro F1 0.8306), membuktikan bahwa sinyal leksikal TF-IDF sangat kuat. Namun, baseline memiliki 160 false negative dan 163 false positive—masing-masing 19.4% dan 14.5% dari kelas aktualnya. IndoBERT menurunkan false negative menjadi 116 (−44) dan false positive menjadi 120 (−43), sehingga terjadi perbaikan di kedua jenis kesalahan, bukan sekadar trade-off. Advanced XGBoost justru sedikit lebih rendah dari baseline pada Macro F1 (0.8239 vs 0.8306) dan recall (0.7818 vs 0.8061), meskipun precision dan PR-AUC-nya sedikit lebih tinggi. Ini menunjukkan bahwa kompleksitas model tidak otomatis meningkatkan performa pada teks dengan sinyal leksikal kuat.
 
@@ -1131,7 +1192,7 @@ Untuk run historis 4 epoch, dengan aturan “pilih recall tertinggi selama Preci
 | Advanced | 0.9978 (Macro F1) | 0.8324 | 0.8239 | −0.0085 |
 | IndoBERT | 0.0353 (train loss) | 0.8818 (Macro F1) | 0.8762 | −0.0056 |
 
-Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122—gejala overfitting ringan pada ruang TF-IDF berdimensi tinggi, tetapi generalisasinya stabil. Advanced menunjukkan gap train–validation sangat besar (0.1654), indikasi overfitting ansambel pohon berkapasitas tinggi; gap validation–test kecil karena validation sudah menjadi batas generalisasi. IndoBERT menunjukkan overfitting pada loss (validation loss naik dari 0.3142 ke 0.6852), tetapi gap validation–test hanya 0.0056 pada Macro F1; artinya keputusan klasifikasi tetap general, meskipun probabilitasnya overconfident. Untuk produksi, kalibrasi probabilitas (mis. temperature scaling) perlu dipertimbangkan.
+Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122—gejala overfitting ringan pada ruang TF-IDF berdimensi tinggi, tetapi generalisasinya stabil. Advanced menunjukkan gap train–validation sangat besar (0.1654), indikasi overfitting ansambel pohon berkapasitas tinggi; gap validation–test kecil karena validation sudah menjadi batas generalisasi. IndoBERT menunjukkan overfitting pada loss (validation loss naik dari 0.3142 ke 0.6852), tetapi gap validation–test hanya 0.0056 pada Macro F1; artinya keputusan klasifikasi tetap general, meskipun probabilitasnya overconfident. Untuk produksi, kalibrasi probabilitas (mis. temperature scaling) perlu dipertimbangkan. Baris IndoBERT pada tabel ini merujuk checkpoint historis 4 epoch; run ulang 10 epoch memiliki hasil validation dan test deskriptif terpisah di Bab 7.2.3.1.
 
 **7. Kesesuaian Inductive Bias:**
 
@@ -1146,7 +1207,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | XGBoost awal (SVD-100) kalah dari baseline; hanya 23.45% varians TF-IDF yang tertangkap | **M** — desain representasi | Menambah komponen SVD menjadi 200 dan mengulang eksperimen representasi | Macro F1 validation naik dari 0.8222 → 0.8324 (+1.02%); Precision HS 0.8055 → 0.8229 |
 | XGBoost dengan `max_depth=8` menunjukkan gap train–validation besar (0.9978 vs 0.8324) | **O** — kontrol overfitting | Early stopping (berhenti di iterasi 327), `reg_lambda=2.0`, `subsample=0.9`, `colsample_bytree=0.8` | Validation loss stabil; tidak ada divergensi; Macro F1 naik +1.02% |
 | IndoBERT baseline (lr=5e-5, tanpa class weight) memiliki Recall HS rendah (0.8192; FN=149) | **O** — optimasi fine-tuning | Menurunkan lr ke 3e-5, menambah class weight, warmup 10%, weight decay 0.01, gradient clipping | Pada eksperimen Colab: Recall HS validation naik 0.8192 → 0.8811 (+6.19%); Macro F1 0.8645 → 0.8788 |
-| Precision HS IndoBERT pada threshold 0.50 hanya 0.8442 pada validation awal (di bawah target 0.85) | **O/P** — optimasi & threshold | Menambah class weight, warmup, weight decay, gradient clipping; memindai threshold pada validation | Run historis 4 epoch mencapai validation 0.8648 dan test **0.8552** (threshold 0.50), **0.8549** (threshold 0.40). Run ulang final 10 epoch memiliki precision validation 0.8835 pada threshold 0.50 dan 0.8509 pada threshold final 0.00184268; target tercapai pada validation tanpa memakai test. |
+| Precision HS IndoBERT pada threshold 0.50 hanya 0.8442 pada validation awal (di bawah target 0.85) | **O/P** — optimasi & threshold | Menambah class weight, warmup, weight decay, gradient clipping; memindai threshold pada validation | Run historis 4 epoch mencapai validation 0.8648 dan test **0.8552** (threshold 0.50), **0.8549** (threshold 0.40). Run ulang final 10 epoch memiliki precision validation 0.8835 pada threshold 0.50 dan 0.8509 pada threshold final 0.00184268. Evaluasi test deskriptif menghasilkan precision 0.8737 (threshold 0.50) dan 0.8483 (threshold final), sehingga target 0.85 terpenuhi pada validation tetapi sedikit di bawah target pada test di operating point threshold validation. Test tidak dipakai untuk memilih threshold. |
 | Baseline dan XGBoost menunjukkan precision di test lebih rendah daripada validation | **P** — evaluasi | Melaporkan test sebagai estimasi final dan tidak mengubah model setelah melihat test | Baseline precision 0.8031 (val 0.8119); advanced 0.8073 (val 0.8229); tidak ada klaim precision ≥ 0.85 untuk model klasik |
 | Test Macro F1 IndoBERT 0.8762, hanya 0.0056 di bawah validation | **P → L** — evaluasi & data | Menyimpulkan bahwa kualitas data/label dan kalibrasi probabilitas adalah batas berikutnya, bukan arsitektur | Rekomendasi: anotasi ganda, kalibrasi suhu, dan audit subgrup `is_gov` pada pekerjaan lanjutan |
 
@@ -1156,7 +1217,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 
 ### 8.1 Kesimpulan Utama
 
-**Model terbaik pada evaluasi test yang tersedia:** IndoBERT dari run historis 4 epoch mencatat Accuracy **0.8791**, Macro F1 **0.8762**, Precision HS **0.8552**, Recall HS **0.8594**, F1 HS **0.8573**, ROC-AUC **0.9420**, dan PR-AUC **0.9121**. Ini belum membuktikan performa checkpoint final run ulang 10 epoch karena checkpoint tersebut belum dievaluasi pada test set. Pada validation, checkpoint final run ulang (`lr=2e-5`, epoch 8) mencapai Macro F1 **0.8736**, Precision HS **0.8835**, Recall HS **0.8192**, dan threshold final **0.00184268** dengan Precision HS **0.8509** serta Recall HS **0.8519**.
+**Model terbaik pada evaluasi test yang tersedia:** IndoBERT dari run historis 4 epoch mencatat Accuracy **0.8791**, Macro F1 **0.8762**, Precision HS **0.8552**, Recall HS **0.8594**, F1 HS **0.8573**, ROC-AUC **0.9420**, dan PR-AUC **0.9121**. Checkpoint final run ulang 10 epoch (`lr=2e-5`, epoch 8) kini juga memiliki evaluasi test deskriptif satu kali: pada threshold `0.50` Accuracy **0.8745**, Macro F1 **0.8703**, Precision HS **0.8737**, Recall HS **0.8218**, F1 HS **0.8470**, ROC-AUC **0.9397**, PR-AUC **0.9150** (TN=1.029, FP=98, FN=147, TP=678); pada threshold validation **0.00184268** Accuracy **0.8760**, Macro F1 **0.8732**, Precision HS **0.8483**, Recall HS **0.8606**, F1 HS **0.8544** (TN=1.000, FP=127, FN=115, TP=710). Karena test yang sama telah dipakai untuk evaluasi historis 4 epoch, hasil run ulang bersifat deskriptif dan bukan estimasi holdout yang sepenuhnya independen; test juga tidak dipakai untuk memilih checkpoint atau threshold. Pada validation, checkpoint final run ulang mencapai Macro F1 **0.8736**, Precision HS **0.8835**, Recall HS **0.8192**, dan threshold final **0.00184268** dengan Precision HS **0.8509** serta Recall HS **0.8519**.
 
 **Alasan:** IndoBERT mampu memanfaatkan konteks dua arah dan prior bahasa Indonesia untuk menangkap negasi, sarkasme, dan implikasi yang tidak tertangkap oleh TF-IDF atau SVD. Model ini menurunkan false negative dari 160 (baseline) menjadi 116 dan false positive dari 163 menjadi 120, sehingga unggul pada kedua jenis kesalahan sekaligus—bukan sekadar trade-off precision–recall.
 
@@ -1165,9 +1226,9 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | Goal | Target | Status |
 | :---- | :---- | :---- |
 | Pipeline bebas leakage | Tidak ada teks lintas split; transformasi fit hanya pada train | **Tercapai** (diverifikasi `assert` dan hash test) |
-| Macro F1 test | ≥ 0.85 | **Tercapai**: IndoBERT 0.8762 |
-| ROC-AUC test | ≥ 0.88 | **Tercapai** untuk ketiga model (0.9095–0.9420) |
-| Precision HS | ≥ 0.85 | **Tercapai pada test historis run 4 epoch**: IndoBERT 0.8552 (threshold 0.50); checkpoint final run ulang 10 epoch memiliki precision validation 0.8835 pada threshold 0.50 dan 0.8509 pada threshold final 0.00184268 |
+| Macro F1 test | ≥ 0.85 | **Tercapai**: IndoBERT historis 4 epoch 0.8762; run ulang 10 epoch 0.8703 (threshold 0.50) dan 0.8732 (threshold validation) pada evaluasi deskriptif |
+| ROC-AUC test | ≥ 0.88 | **Tercapai** untuk ketiga model historis (0.9095–0.9420); run ulang 10 epoch 0.9397 pada evaluasi deskriptif |
+| Precision HS | ≥ 0.85 | **Tercapai pada test historis run 4 epoch**: IndoBERT 0.8552 (threshold 0.50). Checkpoint final run ulang 10 epoch: precision validation 0.8835 (threshold 0.50) dan 0.8509 (threshold final 0.00184268); evaluasi test deskriptif 0.8737 (threshold 0.50) dan 0.8483 (threshold final), sedikit di bawah target pada operating point threshold validation |
 | Perbandingan tiga model | Metrik, waktu, error analysis | **Tercapai** (Bab 7.2–7.4) |
 | Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe**; belum siap produksi |
 
@@ -1184,8 +1245,8 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 
 - Baseline linear sangat kuat pada TF-IDF sparse: 0.8428 Macro F1 validation dan 0.8306 pada test. Model yang lebih kompleks tidak otomatis lebih baik.
 - SVD 100 komponen terlalu agresif (23.45% varians); menaikkan ke 200 komponen memberi perbaikan terbesar pada XGBoost, sedangkan 300 komponen justru menambah noise.
-- Fine-tuning IndoBERT memberi lompatan terbesar pada Macro F1 (+0.0456 dari baseline) dan menurunkan kedua jenis kesalahan (FP 120, FN 116), tetapi biaya komputasinya jauh lebih tinggi (656.91 detik GPU vs 0.86 detik CPU untuk baseline). Precision HS test mencapai 0.8552—tepat di atas target etis 0.85.
-- Threshold adalah tuas kebijakan, bukan sekadar hyperparameter: menggeser threshold dari 0.50 ke 0.60 menaikkan precision baseline dari 0.8031 ke 0.8540, tetapi mengorbankan recall dari 0.8061 ke 0.7164. Pada IndoBERT run historis 4 epoch, threshold 0.40 menaikkan recall menjadi 0.8642 dengan precision tetap 0.8549. Pada run ulang final 10 epoch, threshold validation 0.00184268 menghasilkan Recall HS 0.8519 dengan Precision HS 0.8509.
+- Fine-tuning IndoBERT memberi lompatan terbesar pada Macro F1 (+0.0456 dari baseline) dan menurunkan kedua jenis kesalahan (FP 120, FN 116), tetapi biaya komputasinya jauh lebih tinggi (656.91 detik GPU vs 0.86 detik CPU untuk baseline). Precision HS test historis mencapai 0.8552—tepat di atas target etis 0.85. Pada evaluasi deskriptif run ulang 10 epoch, precision test 0.8737 pada threshold 0.50 tetapi 0.8483 pada threshold validation, sehingga operating point tetap perlu dibahas.
+- Threshold adalah tuas kebijakan, bukan sekadar hyperparameter: menggeser threshold dari 0.50 ke 0.60 menaikkan precision baseline dari 0.8031 ke 0.8540, tetapi mengorbankan recall dari 0.8061 ke 0.7164. Pada IndoBERT run historis 4 epoch, threshold 0.40 menaikkan recall menjadi 0.8642 dengan precision tetap 0.8549. Pada evaluasi test deskriptif run ulang final 10 epoch, threshold validation 0.00184268 menaikkan recall test dari 0.8218 (threshold 0.50) menjadi 0.8606, dengan precision turun dari 0.8737 menjadi 0.8483; precision validation pada threshold yang sama adalah 0.8509. Pergeseran ini bersifat deskriptif karena test telah dipakai untuk evaluasi historis 4 epoch.
 
 ### 8.3 Ringkasan per Tahap Lifecycle
 
@@ -1194,7 +1255,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | **L** — Learning Problem | Memilih klasifikasi biner HS/Non-HS pada dataset Twitter Indonesia, dengan SDG 16 sebagai payung | Masalah nyata harus diterjemahkan menjadi target dan metrik yang dapat diukur; accuracy saja menyesatkan pada data tidak seimbang. |
 | **M** — Model Design | Logistic Regression + TF-IDF, XGBoost + SVD + fitur gaya, IndoBERT | Setiap model membawa inductive bias berbeda; model linear unggul pada sinyal leksikal, Transformer unggul pada konteks. |
 | **O** — Optimization | Grid Search, Randomized Search, early stopping, class weight, warmup, threshold tuning | Optimasi harus menggunakan validation/CV; test set tidak boleh dipakai untuk memilih model atau threshold. |
-| **P** — Predict & Evaluate | Evaluasi sekali pada test, confusion matrix, error analysis, perbandingan tiga model | Performa validation tidak selalu identik dengan test; laporkan gap dan ketidakpastian secara jujur. |
+| **P** — Predict & Evaluate | Evaluasi test historis, lalu evaluasi deskriptif run ulang setelah keputusan dibekukan; confusion matrix, error analysis, perbandingan tiga model | Performa validation tidak selalu identik dengan test; test yang telah dipakai sebelumnya harus dilaporkan dengan caveat dan tidak dianggap holdout independen. |
 
 ### 8.4 Kontribusi Proyek
 
@@ -1315,7 +1376,7 @@ accelerate==1.16.0
 
 - [x] Random seed 42 ditetapkan pada NumPy, scikit-learn, XGBoost, PyTorch, dan split data.
 - [x] Notebook dapat dijalankan ulang dari awal sampai akhir (data mentah → preprocessing → modeling → evaluasi).
-- [x] Test set tidak dipakai saat training/tuning; test hanya dibuka sekali pada Bab 7.
+- [x] Test set tidak dipakai saat training/tuning; dibaca untuk evaluasi historis 4 epoch dan evaluasi deskriptif run ulang setelah keputusan dibekukan (Bab 7.2.3.1), dengan caveat test reused.
 - [x] Versi library tercatat.
 - [x] Hash test set dicatat di `split_manifest.json`.
 - [x] Artefak metrik validation dan test disimpan di `results/`.
@@ -1345,8 +1406,8 @@ python src/build_final_report_artifacts.py
 | **2** | **L** — Data | Data understanding, EDA, cleaning, normalisasi, splitting 70/15/15 | Notebook 01–02; repo GitHub; **Checkpoint 1** |
 | **3** | **M** — Model Design | Merancang dan melatih baseline Logistic Regression serta advanced XGBoost; analisis hypothesis space | Hasil validation baseline & advanced; **Checkpoint 2** |
 | **4** | **M → O** | Tuning baseline; memperbaiki representasi XGBoost; desain dan training awal IndoBERT | Model DL berjalan end-to-end; notebook 04–05 |
-| **5** | **O** — Optimization | Randomized Search XGBoost, early stopping, tuning IndoBERT (lr, class weight, warmup), plot loss/metric | Run IndoBERT 10 epoch untuk dua kandidat learning rate selesai dan dibandingkan; checkpoint run awal tidak tersedia, sehingga konfigurasi `2e-5` dijalankan ulang; threshold final validation berhasil dihitung dan plot run ulang tersedia; asistensi **Checkpoint 3** tetap pending. |
-| **6** | **P** — Predict & Evaluate | Evaluasi test sekali, perbandingan tiga model, error analysis, iterasi, kesimpulan, video, finalisasi repo | Laporan final, GitHub, video, presentasi |
+| **5** | **O** — Optimization | Randomized Search XGBoost, early stopping, tuning IndoBERT (lr, class weight, warmup), plot loss/metric | Run IndoBERT 10 epoch untuk dua kandidat learning rate selesai dan dibandingkan; checkpoint run awal tidak tersedia, sehingga konfigurasi `2e-5` dijalankan ulang; threshold final validation berhasil dihitung, plot run ulang tersedia, dan evaluasi test deskriptif checkpoint run ulang selesai diverifikasi pada 6 Desember 2026 (hash `3f5fad44...047fc0`); asistensi **Checkpoint 3** tetap pending. |
+| **6** | **P** — Predict & Evaluate | Evaluasi test historis dan evaluasi deskriptif checkpoint run ulang, perbandingan tiga model, error analysis, iterasi, kesimpulan, video, finalisasi repo | Laporan final, GitHub, video, presentasi |
 
 ---
 
