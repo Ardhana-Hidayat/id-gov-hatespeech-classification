@@ -1,0 +1,50 @@
+{
+  "model_name": "indobenchmark/indobert-base-p1",
+  "run_label": "IndoBERT 10-epoch rerun, selected lr=2e-5, best epoch 8",
+  "checkpoint": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\models\\indobert_10epoch_retrain.pt",
+  "checkpoint_sha256": "3f5fad44794c93e1fff461493cf0b88c2d9138e8e6c39858b8dfb7f095047fc0",
+  "threshold_validation_artifact": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\results\\indobert_10epoch_threshold_validation.json",
+  "validation_threshold": 0.0018426768947392702,
+  "validation_precision_hs_minimum": 0.85,
+  "test_data": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\data\\processed\\test.csv",
+  "test_data_sha256": "487f4b2e21af92de2b34d629a0af5ed8e119998fb66ae3095177db479e192fd2",
+  "test_samples": 1952,
+  "device": "cuda",
+  "inference_seconds": 17.71,
+  "test_set_evaluated": true,
+  "test_used_for_threshold_selection": false,
+  "test_previously_seen_for_historical_4epoch_checkpoint": true,
+  "interpretation_caveat": "The same test set was previously evaluated for a separate historical 4-epoch checkpoint. These metrics are a one-time descriptive evaluation of the 10-epoch rerun, not an untouched independent holdout estimate.",
+  "metrics_at_default_threshold_0_5": {
+    "threshold": 0.5,
+    "accuracy": 0.8744877049180327,
+    "macro_f1": 0.8702938323122515,
+    "precision_hs": 0.8737113402061856,
+    "recall_hs": 0.8218181818181818,
+    "f1_hs": 0.8469706433479075,
+    "roc_auc": 0.9396504530666021,
+    "pr_auc": 0.9150054696771093,
+    "confusion_matrix": {
+      "tn": 1029,
+      "fp": 98,
+      "fn": 147,
+      "tp": 678
+    }
+  },
+  "metrics_at_validation_selected_threshold": {
+    "threshold": 0.0018426768947392702,
+    "accuracy": 0.8760245901639344,
+    "macro_f1": 0.8732264792802541,
+    "precision_hs": 0.8482676224611708,
+    "recall_hs": 0.8606060606060606,
+    "f1_hs": 0.8543922984356197,
+    "roc_auc": 0.9396504530666021,
+    "pr_auc": 0.9150054696771093,
+    "confusion_matrix": {
+      "tn": 1000,
+      "fp": 127,
+      "fn": 115,
+      "tp": 710
+    }
+  }
+}

@@ -216,12 +216,27 @@ Checkpoint run awal tidak tersedia, sehingga konfigurasi terpilih `lr=2e-5` dija
 | Macro F1 | 0,8713 |
 | Confusion matrix | TN = 1.004, FP = 123, FN = 122, TP = 702 |
 
-Target Precision HS `>= 0,85` tercapai pada validation (`target_met: true`). Threshold ini hanya dipilih dari validation; `test_set_used` bernilai `false` dan test set tidak dijalankan ulang. Threshold yang sangat rendah mencerminkan distribusi probabilitas model dengan class weighting, bukan persentase data; operating point tetap harus dibaca bersama precision/recall di atas. Dibandingkan threshold `0,50`, threshold final menaikkan Recall HS dari `0,8192` menjadi `0,8519`, menurunkan Precision HS dari `0,8835` menjadi `0,8509`, dan menurunkan Macro F1 dari `0,8736` menjadi `0,8713`. Trade-off ini konsisten dengan aturan yang memprioritaskan recall selama Precision HS tetap di atas `0,85`.
+Target Precision HS `>= 0,85` tercapai pada validation (`target_met: true`). Threshold ini hanya dipilih dari validation; `test_set_used` bernilai `false` dan test tidak dipakai untuk memilih threshold. Evaluasi test deskriptif baru dijalankan setelah threshold dikunci (lihat bagian berikut). Threshold yang sangat rendah mencerminkan distribusi probabilitas model dengan class weighting, bukan persentase data; operating point tetap harus dibaca bersama precision/recall di atas. Dibandingkan threshold `0,50`, threshold final menaikkan Recall HS dari `0,8192` menjadi `0,8519`, menurunkan Precision HS dari `0,8835` menjadi `0,8509`, dan menurunkan Macro F1 dari `0,8736` menjadi `0,8713`. Trade-off ini konsisten dengan aturan yang memprioritaskan recall selama Precision HS tetap di atas `0,85`.
 
 **Diagnosis run ulang:** Train loss turun dari 0,4497 pada epoch 1 menjadi 0,0008 pada epoch 10, sedangkan validation loss minimum 0,3165 terjadi pada epoch 2 dan meningkat hingga 1,1333 pada epoch 10. Macro F1 validation memuncak pada epoch 8 (0,8736). Pola ini konsisten dengan overfitting; checkpoint epoch 8 dipilih karena Macro F1 tertinggi, bukan epoch terakhir. Run ulang tidak identik dengan run awal karena perbedaan lingkungan dan nondeterminisme GPU.
 
-**Artefak run ulang:** `results/dl_indobert_10epoch_retrain_val_metrics.json` (riwayat dan metrik), `results/indobert_10epoch_threshold_validation.json` (grid threshold dan operating point), `docs/figures/fig12_indobert_10epoch_retrain_loss.png`, dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
+**Artefak run ulang:** `results/dl_indobert_10epoch_retrain_val_metrics.json` (riwayat dan metrik), `results/indobert_10epoch_threshold_validation.json` (grid threshold dan operating point), `results/indobert_10epoch_retrain_test_metrics.json` (hasil test deskriptif), `docs/figures/fig12_indobert_10epoch_retrain_loss.png`, dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
+
+**Evaluasi test deskriptif (6 Desember 2026):** Setelah checkpoint dan threshold validation dikunci, checkpoint run ulang dievaluasi satu kali pada 1.952 sampel test memakai `src/evaluate_indobert_final_test.py` pada `device: cuda` (RTX 3050 6GB). Waktu inferensi 17,71 detik dan hash checkpoint `3f5fad44...047fc0` cocok dengan artefak threshold. Hasil lengkap ada di `results/indobert_10epoch_retrain_test_metrics.json` dan dibahas di Bab 7.2.3.1 laporan utama.
+
+| Metrik | Threshold `0,50` | Threshold validation `0,00184268` |
+| :--- | ---: | ---: |
+| Accuracy | 0,8745 | 0,8760 |
+| Macro F1 | 0,8703 | 0,8732 |
+| Precision HS | 0,8737 | 0,8483 |
+| Recall HS | 0,8218 | 0,8606 |
+| F1 HS | 0,8470 | 0,8544 |
+| ROC-AUC | 0,9397 | 0,9397 |
+| PR-AUC | 0,9150 | 0,9150 |
+| Confusion matrix | TN=1.029, FP=98, FN=147, TP=678 | TN=1.000, FP=127, FN=115, TP=710 |
+
+Test set yang sama telah dipakai untuk evaluasi checkpoint historis 4 epoch, sehingga hasil di atas bersifat deskriptif dan bukan estimasi holdout yang sepenuhnya independen. Test tidak dipakai untuk training, pemilihan checkpoint, maupun pemilihan threshold. Metrik validation pada bagian sebelumnya tetap menjadi hasil Bab 6; tabel test ini hanya rujukan silang dan tidak menggantikan metrik validation.
 
 ### 6.5.7 Batas Evaluasi
 
-Run ulang final hanya memiliki metrik validation; belum ada evaluasi test yang sebanding. Metrik test di laporan utama tetap berasal dari checkpoint historis 4 epoch (`lr=3e-5`, `models/indobert_best.pt`), bukan checkpoint final run ulang. Checkpoint run awal 10 epoch tidak tersedia, sehingga run ulang tidak dapat diklaim sebagai salinan persis. Waktu training run awal masing-masing 841,67 detik (`2e-5`) dan 837,10 detik (`3e-5`) pada GPU bawaan Google Colab; run ulang memerlukan 1.581,47 detik pada RTX 3050 6GB. Perbedaan waktu dan environment perlu diperhitungkan saat membandingkan hasil.
+Checkpoint final run ulang sudah memiliki evaluasi test deskriptif satu kali (6 Desember 2026) seperti dilaporkan pada 6.5.6 dan Bab 7.2.3.1 laporan utama, tetapi hasil itu bukan holdout independen karena test set yang sama telah dipakai untuk checkpoint historis 4 epoch. Metrik test komparatif di laporan utama tetap berasal dari checkpoint historis 4 epoch (`lr=3e-5`, `models/indobert_best.pt`), bukan checkpoint final run ulang. Checkpoint run awal 10 epoch tidak tersedia, sehingga run ulang tidak dapat diklaim sebagai salinan persis. Waktu training run awal masing-masing 841,67 detik (`2e-5`) dan 837,10 detik (`3e-5`) pada GPU bawaan Google Colab; run ulang memerlukan 1.581,47 detik pada RTX 3050 6GB. Perbedaan waktu dan environment perlu diperhitungkan saat membandingkan hasil.

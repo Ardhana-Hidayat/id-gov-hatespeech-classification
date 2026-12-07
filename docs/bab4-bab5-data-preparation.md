@@ -221,9 +221,11 @@ Verifikasi yang dijalankan notebook (berupa `assert`, bukan asumsi):
 - jumlah baris ketiga split = jumlah baris total.
 
 **Peran split.** Validation untuk pencarian hyperparameter dan *early stopping* (Minggu 3–4).
-Test **disegel** dan baru dibuka sekali pada Minggu 6. Untuk menjaga integritas, `split_manifest.json`
-mencatat seed, jumlah baris, dan **SHA-256 teks test** (`def61278…9b06e`), sehingga perubahan tak
-sengaja pada test set bisa dideteksi.
+Test **disegel** dan baru dibuka pada Minggu 6: untuk evaluasi historis checkpoint 4 epoch, lalu sekali
+lagi untuk evaluasi deskriptif checkpoint run ulang 10 epoch setelah checkpoint dan threshold
+dibekukan (Bab 7.2.3.1 laporan utama). Untuk menjaga integritas, `split_manifest.json` mencatat seed,
+jumlah baris, dan **SHA-256 teks test** (`def61278…9b06e`), sehingga perubahan tak sengaja pada test
+set bisa dideteksi.
 
 ### 5.4 Transformasi Data
 
