@@ -1,0 +1,4 @@
+model,train_seconds,inference_seconds_1952,device,note
+Baseline LogReg + TF-IDF,0.86,0.0711,CPU,TF-IDF + Logistic Regression fit
+Advanced XGBoost + SVD-200,42.21,0.0031,CPU,TF-IDF + TruncatedSVD + scaler + XGBoost fit
+Deep Learning IndoBERT (historical 4 epoch),656.91,12.635,GPU RTX 3050,forward pass only; excludes tokenization

@@ -11,6 +11,8 @@ data/processed/*
 !data/.gitkeep
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/processed/split_manifest.json
+!data/processed/README.md
 
 # 2. MODEL WEIGHTS & CHECKPOINTS (Ukuran ratusan MB - GB)
 *.pkl
@@ -27,6 +29,7 @@ checkpoints/
 results/*
 !results/*.json
 !results/*.csv
+!results/README.md
 !results/.gitkeep
 runs/
 wandb/

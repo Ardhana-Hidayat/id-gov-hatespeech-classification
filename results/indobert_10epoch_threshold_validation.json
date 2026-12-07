@@ -1,9 +1,9 @@
 {
   "model_name": "indobenchmark/indobert-base-p1",
   "run_label": "IndoBERT 10-epoch rerun (selected lr=2e-5)",
-  "checkpoint": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\models\\indobert.pt",
+  "checkpoint": "models\\indobert.pt",
   "checkpoint_sha256": "3f5fad44794c93e1fff461493cf0b88c2d9138e8e6c39858b8dfb7f095047fc0",
-  "validation_data": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\data\\processed\\val.csv",
+  "validation_data": "data\\processed\\val.csv",
   "validation_data_sha256": "4036222296bc598f1be8734a591c8f3fd6403443733311cdd5c890d0ebe25a73",
   "validation_samples": 1951,
   "positive_label": "HS (1)",

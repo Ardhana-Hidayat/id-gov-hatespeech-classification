@@ -238,6 +238,8 @@ set bisa dideteksi.
 
 Hasil di notebook: TF-IDF train **(9.105 × 5.000)**, validation (1.951 × 5.000), test (1.952 × 5.000).
 
+> Tabel ini adalah konfigurasi awal data preparation. Tuning pada Bab 6 menaikkan baseline ke `max_features=10000` dan SVD advanced ke 200 komponen; angka final ada di laporan EAS.
+
 **Bukti bebas leakage (dijalankan sebagai `assert`):**
 - `scaler.mean_` identik dengan rata-rata **train**, dan `scaler.scale_` identik dengan std **train**;
 - hasil transform train berpusat di 0 (`mean ≈ 0`);

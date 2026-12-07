@@ -223,10 +223,10 @@
       ]
     }
   ],
-  "checkpoint_path": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\models\\indobert_10epoch_retrain.pt",
+  "checkpoint_path": "models\\indobert_10epoch_retrain.pt",
   "source_run_note": "Rerun of the selected lr=2e-5 configuration after the original 10-epoch checkpoint could not be located. The original run is recorded separately in results/dl_indobert_10epoch_val_metrics.json.",
   "test_set_used": false,
-  "canonical_checkpoint_path": "D:\\SEMESTER 5\\TUGAS KELOMPOK PAK NANANG\\id-gov-hatespeech-classification\\models\\indobert.pt",
+  "canonical_checkpoint_path": "models\\indobert.pt",
   "canonical_checkpoint_sha256": "3f5fad44794c93e1fff461493cf0b88c2d9138e8e6c39858b8dfb7f095047fc0",
   "canonical_checkpoint_size_bytes": 497840921,
   "validation_evaluation_batch_size": 16,
