@@ -1,4 +1,4 @@
-"""Demo Streamlit Ã¢â‚¬— Klasifikasi Ujaran Kebencian (IndoBERT fine-tuning).
+"""Demo Streamlit — Klasifikasi Ujaran Kebencian (IndoBERT fine-tuning).
 
 Model final: checkpoint retrain 10 epoch, lr 2e-5, best epoch 8.
 Preprocessing meniru persis notebook 02_data_preparation.ipynb
@@ -7,9 +7,8 @@ text_clean_contextual.
 
 Checkpoint 474,8 MB tidak bisa masuk repo GitHub (batas 100 MiB):
 - Lokal: dibaca dari ../models/indobert_10epoch_retrain.pt
-- Cloud (Streamlit Community Cloud): diunduh dari Hugging Face Hub.
-  Ganti HF_REPO_ID di bawah dengan repo model milikmu, atau set
-  environment variable HF_MODEL_REPO.
+- Cloud (Streamlit Community Cloud): diunduh dari Hugging Face Hub
+  repo ardhana-hidayat/indobert-hate-speech (atau env HF_MODEL_REPO).
 
 Jalankan lokal:  py -3.14 -m streamlit run demo/app.py
 """
@@ -110,11 +109,11 @@ EXAMPLES = {
 
 
 def main() -> None:
-    st.set_page_config(page_title="Demo Klasifikasi Ujaran Kebencian", page_icon="Ã°Å¸â€ºÂ¡Ã¯Â¸Â")
-    st.title("Klasifikasi Ujaran Kebencian Ã¢â‚¬— IndoBERT")
+    st.set_page_config(page_title="Demo Klasifikasi Ujaran Kebencian", page_icon="🛡️")
+    st.title("Klasifikasi Ujaran Kebencian — IndoBERT")
     st.caption(
         "Demo proyek EAS Data Science: deteksi ujaran kebencian pada informasi "
-        "pemerintahan Indonesia. Sistem bersifat human-in-the-loop Ã¢â‚¬— hasil model "
+        "pemerintahan Indonesia. Sistem bersifat human-in-the-loop — hasil model "
         "adalah bahan pertimbangan moderator, bukan penghapus otomatis."
     )
 
@@ -123,8 +122,8 @@ def main() -> None:
         st.markdown(
             "- **Arsitektur:** IndoBERT (`indobenchmark/indobert-base-p1`)\n"
             "- **Checkpoint:** retrain 10 epoch, lr 2e-5, best epoch 8\n"
-            "- **Validation @0,50:** Macro F1 0,8736 Ã‚· Precision HS 0,8835\n"
-            "- **Test @0,50:** Macro F1 0,8703 Ã‚· Precision HS 0,8737 Ã‚· Recall HS 0,8218\n"
+            "- **Validation @0,50:** Macro F1 0,8736 · Precision HS 0,8835\n"
+            "- **Test @0,50:** Macro F1 0,8703 · Precision HS 0,8737 · Recall HS 0,8218\n"
         )
         threshold = st.slider(
             "Threshold keputusan (prob. HS)",
@@ -132,7 +131,7 @@ def main() -> None:
             max_value=0.95,
             value=0.50,
             step=0.01,
-            help="Default 0,50: semua target proyek (Macro F1 Ã¢â€°Â¥0,85, Precision HS Ã¢â€°Â¥0,85) "
+            help="Default 0,50: semua target proyek (Macro F1 ≥0,85, Precision HS ≥0,85) "
             "tercapai pada titik ini di test set.",
         )
 
@@ -147,9 +146,9 @@ def main() -> None:
         is_hs = prob_hs >= threshold
 
         if is_hs:
-            st.error(f"Terindikasi UJARAN KEBENCIAN Ã¢â‚¬— probabilitas HS {prob_hs:.1%}")
+            st.error(f"Terindikasi UJARAN KEBENCIAN — probabilitas HS {prob_hs:.1%}")
         else:
-            st.success(f"Tidak terindikasi ujaran kebencian Ã¢â‚¬— probabilitas HS {prob_hs:.1%}")
+            st.success(f"Tidak terindikasi ujaran kebencian — probabilitas HS {prob_hs:.1%}")
         st.progress(prob_hs, text=f"Probabilitas HS: {prob_hs:.4f} (threshold {threshold:.2f})")
         with st.expander("Teks setelah preprocessing (yang dilihat model)"):
             st.code(cleaned or "(kosong setelah cleaning)")
