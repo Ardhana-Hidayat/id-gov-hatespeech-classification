@@ -1,0 +1,21 @@
+{
+  "model_name": "indobenchmark/indobert-base-p1",
+  "checkpoint": "models\\indobert_best.pt",
+  "checkpoint_sha256": "d7fb466bbca270348e38c5b748a8544e09973eb4276c46266d664e0f9004470d",
+  "test_data": "data\\processed\\test.csv",
+  "test_samples": 1952,
+  "torch": "2.11.0+cu128",
+  "timestamp_utc": "2026-12-07T06:39:21.016839+00:00",
+  "note": "Forward pass saja; tokenisasi dan pemuatan model tidak termasuk.",
+  "benchmarks": [
+    {
+      "device": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "samples": 1952,
+      "batch_size": 32,
+      "inference_seconds": 12.635,
+      "ms_per_sample": 6.473,
+      "includes_tokenization": false
+    }
+  ]
+}

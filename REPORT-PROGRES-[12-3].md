@@ -1,5 +1,7 @@
 # Laporan Progres Proyek Data Science — 3 Desember 2026
 
+> **Dokumen historis.** Laporan ini disusun sebelum evaluasi test final dan run ulang 10 epoch selesai. Status terkini, angka final, dan caveat protokol ada di [Laporan Akhir EAS](./EAS_Laporan_Proyek_ML_LMOP.md). Jangan memakai status “belum dilakukan” di bawah sebagai status akhir proyek.
+
 ## Identitas Proyek
 
 **Judul:** Analisis Klasifikasi Ujaran Kebencian pada Informasi Pemerintahan Indonesia di Media Sosial Menggunakan Machine Learning dan Deep Learning  
@@ -98,7 +100,7 @@ Model menggunakan arsitektur Transformer pra-latih `indobenchmark/indobert-base-
 | **Loss Function** | `CrossEntropyLoss()` (tanpa `class_weight`) | **`CrossEntropyLoss(weight=[0.866, 1.183])`** |
 | **Batch Size & Epoch** | `batch_size=32`, `epochs=2` | **`batch_size=16`** (train) / `32` (val), **`epochs=4`** (*best checkpoint*) |
 
-Notebook eksperimen: [IndoBERT baseline (sebelum tuning)](notebooks/04_dl_indobert_baseline_colab.ipynb) dan [fine-tuning IndoBERT](notebooks/05_tuning_indobert_dl.ipynb).
+Notebook eksperimen: [IndoBERT baseline (sebelum tuning)](notebooks/03_model_design_dl.ipynb) dan [fine-tuning IndoBERT](notebooks/05_tuning_indobert_dl.ipynb).
 
 ### 3.4 Parameter Paling Berpengaruh per Model
 

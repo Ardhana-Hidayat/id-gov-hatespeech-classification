@@ -912,6 +912,8 @@ Karena tugas ini adalah klasifikasi biner dengan distribusi kelas yang tidak sei
 ### 7.2 Hasil Evaluasi Model (pada Test Set)
 
 > **Batas protokol evaluasi.** Test set (`test.csv`, N = 1.952; 1.127 Non-HS dan 825 HS) digunakan untuk evaluasi historis model IndoBERT 4 epoch. Setelah seluruh keputusan training dan threshold run ulang 10 epoch dibekukan pada validation, checkpoint final run ulang dievaluasi satu kali secara deskriptif pada test yang sama (Bab 7.2.3.1). Karena test telah pernah diperiksa, hasil run ulang tidak menjadi estimasi holdout yang sepenuhnya independen dan tidak dipakai untuk memilih checkpoint atau threshold. Metrik test 4 epoch tetap menjadi dasar perbandingan tiga model di Bab 7.3; beberapa threshold test di Bab 7.2.3 juga dihitung dari probabilitas run historis yang sama, bukan evaluasi terpisah.
+>
+> **Status checklist “test set hanya dievaluasi sekali”.** Item ini **tidak terpenuhi secara ketat**: test set tidak pernah dipakai untuk training atau tuning, tetapi telah dibaca dua kali untuk evaluasi (checkpoint historis 4 epoch pada 4 Desember 2026 dan checkpoint run ulang 10 epoch pada 6 Desember 2026). Hasil 10 epoch diperlakukan sebagai evaluasi deskriptif, bukan holdout independen; jangan menggunakannya untuk memilih model atau threshold baru.
 
 #### 7.2.1 Model 1 (Baseline)
 
@@ -1142,12 +1144,12 @@ Dibandingkan threshold `0.50`, threshold validation menangkap **32 ujaran kebenc
 | Model | Accuracy | Precision HS | Recall HS | F1 HS | Macro F1 | ROC-AUC | PR-AUC | Training Time | Inference Time (1.952 baris) |
 | :---- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Baseline (LogReg + TF-IDF) | 0.8345 | 0.8031 | 0.8061 | 0.8046 | 0.8306 | 0.9147 | 0.8905 | **0.86 s** (CPU) | **0.071 s** (CPU) |
-| Advanced (XGBoost + SVD-200) | 0.8289 | 0.8073 | 0.7818 | 0.7943 | 0.8239 | 0.9095 | 0.8936 | 11.58 s (CPU) | **0.003 s** (CPU) |
-| **Deep Learning (IndoBERT, checkpoint historis 4 epoch)** | **0.8791** | **0.8552** | **0.8594** | **0.8573** | **0.8762** | **0.9420** | **0.9121** | 656.91 s (GPU RTX 3050) | 12.43 s (GPU) |
+| Advanced (XGBoost + SVD-200) | 0.8289 | 0.8073 | 0.7818 | 0.7943 | 0.8239 | 0.9095 | 0.8936 | 42.21 s (CPU) | **0.003 s** (CPU) |
+| **Deep Learning (IndoBERT, checkpoint historis 4 epoch)** | **0.8791** | **0.8552** | **0.8594** | **0.8573** | **0.8762** | **0.9420** | **0.9121** | 656.91 s (GPU RTX 3050) | 12.635 s (GPU) |
 
-*Catatan: waktu training dan inference diukur pada lingkungan yang berbeda (CPU untuk model klasik, GPU untuk IndoBERT). Inference time mencakup forward pass model, bukan tokenisasi/praproses teks. Untuk perbandingan adil pada perangkat yang sama, baseline dan advanced jauh lebih murah, sedangkan IndoBERT membutuhkan GPU untuk throughput yang wajar (6.37 ms/sample). Hasil test deskriptif checkpoint run ulang 10 epoch tidak dimasukkan ke tabel ini karena test set sudah pernah dipakai untuk evaluasi historis; hasil tersebut dilaporkan terpisah di Bab 7.2.3.1.*
+*Catatan: waktu training baseline mencakup fit TF-IDF + Logistic Regression, sedangkan advanced mencakup fit TF-IDF, TruncatedSVD, scaler, dan XGBoost. Waktu training dan inference diukur pada lingkungan yang berbeda (CPU untuk model klasik, GPU untuk IndoBERT). Inference time mencakup forward pass model, bukan tokenisasi/praproses teks. Untuk perbandingan adil pada perangkat yang sama, baseline dan advanced jauh lebih murah, sedangkan IndoBERT membutuhkan GPU untuk throughput yang wajar (6.47 ms/sample; lihat `results/indobert_inference_benchmark.json`). Hasil test deskriptif checkpoint run ulang 10 epoch tidak dimasukkan ke tabel ini karena test set sudah pernah dipakai untuk evaluasi historis; hasil tersebut dilaporkan terpisah di Bab 7.2.3.1.*
 
-**Artefak:** Tabel di atas juga tersedia dalam bentuk mesin-terbaca di `results/final_test_metrics_summary.csv`; metrik mentah per model ada di `results/final_test_metrics_classical.json` dan `results/final_test_metrics_indobert.json`. Rekap `results/metrics_summary.csv` tetap merujuk pada eksperimen tuning validation (Colab), bukan evaluasi test final.
+**Artefak:** Tabel di atas juga tersedia dalam bentuk mesin-terbaca di `results/final_test_metrics_summary.csv` dan `results/final_test_timings.csv`; metrik mentah per model ada di `results/final_test_metrics_classical.json` dan `results/final_test_metrics_indobert.json`. Rekap `results/metrics_summary.csv` tetap merujuk pada eksperimen tuning validation (Colab), bukan evaluasi test final.
 
 **Visualisasi Perbandingan:**
 
@@ -1163,7 +1165,7 @@ Dibandingkan threshold `0.50`, threshold validation menangkap **32 ujaran kebenc
 
 **2. Perbandingan dengan Baseline:** Baseline Logistic Regression tetap kompetitif (Macro F1 0.8306), membuktikan bahwa sinyal leksikal TF-IDF sangat kuat. Namun, baseline memiliki 160 false negative dan 163 false positive—masing-masing 19.4% dan 14.5% dari kelas aktualnya. IndoBERT menurunkan false negative menjadi 116 (−44) dan false positive menjadi 120 (−43), sehingga terjadi perbaikan di kedua jenis kesalahan, bukan sekadar trade-off. Advanced XGBoost justru sedikit lebih rendah dari baseline pada Macro F1 (0.8239 vs 0.8306) dan recall (0.7818 vs 0.8061), meskipun precision dan PR-AUC-nya sedikit lebih tinggi. Ini menunjukkan bahwa kompleksitas model tidak otomatis meningkatkan performa pada teks dengan sinyal leksikal kuat.
 
-**3. Trade-off:** IndoBERT membutuhkan **656.91 detik** training GPU, sekitar **764×** lebih lama daripada baseline (0.86 detik) dan **57×** lebih lama daripada advanced (11.58 detik). Ukuran model 124.4 juta parameter juga jauh lebih besar daripada 5.000 fitur TF-IDF atau 206 fitur padat. Inference IndoBERT 12.43 detik untuk 1.952 baris pada GPU (6.37 ms/sample), sedangkan baseline 0.071 detik dan advanced 0.003 detik pada CPU. Untuk triase batch harian, biaya ini masih wajar jika dijalankan di GPU; untuk aplikasi real-time berlatensi rendah, model klasik lebih praktis. Rekomendasi: gunakan IndoBERT sebagai penyaring utama dan model klasik sebagai *fast fallback* atau *second opinion*.
+**3. Trade-off:** IndoBERT membutuhkan **656.91 detik** training GPU, sekitar **764×** lebih lama daripada baseline (0.86 detik) dan **15,6×** lebih lama daripada advanced (42.21 detik). Ukuran model 124.4 juta parameter juga jauh lebih besar daripada 10.000 fitur TF-IDF atau 206 fitur padat. Inference IndoBERT 12.635 detik untuk 1.952 baris pada GPU (6.47 ms/sample), sedangkan baseline 0.071 detik dan advanced 0.003 detik pada CPU. Untuk triase batch harian, biaya ini masih wajar jika dijalankan di GPU; untuk aplikasi real-time berlatensi rendah, model klasik lebih praktis. Rekomendasi: gunakan IndoBERT sebagai penyaring utama dan model klasik sebagai *fast fallback* atau *second opinion*.
 
 **4. Error Analysis:** Pola kesalahan utama:
 
@@ -1191,6 +1193,8 @@ Dibandingkan threshold `0.50`, threshold validation menangkap **32 ujaran kebenc
 | Baseline | 0.9301 (Macro F1) | 0.8428 | 0.8306 | −0.0122 |
 | Advanced | 0.9978 (Macro F1) | 0.8324 | 0.8239 | −0.0085 |
 | IndoBERT | 0.0353 (train loss) | 0.8818 (Macro F1) | 0.8762 | −0.0056 |
+
+*Catatan: baris IndoBERT menampilkan train loss, bukan train Macro F1; kolom Gap tetap dihitung dari Macro F1 validation−test.*
 
 Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122—gejala overfitting ringan pada ruang TF-IDF berdimensi tinggi, tetapi generalisasinya stabil. Advanced menunjukkan gap train–validation sangat besar (0.1654), indikasi overfitting ansambel pohon berkapasitas tinggi; gap validation–test kecil karena validation sudah menjadi batas generalisasi. IndoBERT menunjukkan overfitting pada loss (validation loss naik dari 0.3142 ke 0.6852), tetapi gap validation–test hanya 0.0056 pada Macro F1; artinya keputusan klasifikasi tetap general, meskipun probabilitasnya overconfident. Untuk produksi, kalibrasi probabilitas (mis. temperature scaling) perlu dipertimbangkan. Baris IndoBERT pada tabel ini merujuk checkpoint historis 4 epoch; run ulang 10 epoch memiliki hasil validation dan test deskriptif terpisah di Bab 7.2.3.1.
 
@@ -1230,7 +1234,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | ROC-AUC test | ≥ 0.88 | **Tercapai** untuk ketiga model historis (0.9095–0.9420); run ulang 10 epoch 0.9397 pada evaluasi deskriptif |
 | Precision HS | ≥ 0.85 | **Tercapai pada test historis run 4 epoch**: IndoBERT 0.8552 (threshold 0.50). Checkpoint final run ulang 10 epoch: precision validation 0.8835 (threshold 0.50) dan 0.8509 (threshold final 0.00184268); evaluasi test deskriptif 0.8737 (threshold 0.50) dan 0.8483 (threshold final), sedikit di bawah target pada operating point threshold validation |
 | Perbandingan tiga model | Metrik, waktu, error analysis | **Tercapai** (Bab 7.2–7.4) |
-| Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe**; belum siap produksi |
+| Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe CLI dan demo Streamlit** (`src/predict.py`, `app.py`: probabilitas HS + flag `needs_human_review`); belum siap produksi |
 
 ### 8.2 Key Insights
 
@@ -1307,12 +1311,18 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 
 **Isi repository:**
 
-- ✅ Notebook Jupyter dengan hasil running (`notebooks/01`–`05`)
-- ✅ Script Python modular (`src/check_data_preparation.py`, `src/evaluate_classical_test.py`, `src/evaluate_indobert_test.py`, `src/build_final_report_artifacts.py`, `src/subgroup_audit.py`, `src/measure_indobert_inference.py`)
-- ✅ `requirements.txt`
-- ✅ `README.md` informatif
+- ✅ Notebook Jupyter dengan hasil running (`notebooks/01`–`05`; status eksekusi terakhir dicatat di README)
+- ✅ Script Python modular (`src/check_data_preparation.py`, `src/download_data.py`, `src/text_preprocessing.py`, `src/predict.py`, `src/evaluate_classical_test.py`, `src/evaluate_indobert_test.py`, `src/evaluate_indobert_validation.py`, `src/evaluate_indobert_final_test.py`, `src/train_indobert_10epoch_retrain.py`, `src/build_final_report_artifacts.py`, `src/build_report_pdf.py`, `src/subgroup_audit.py`, `src/measure_indobert_inference.py`)
+- ✅ `requirements.txt` (rentang versi) dan `requirements-lock.txt` (versi lingkungan uji)
+- ✅ `README.md` informatif dengan quickstart, cara unduh data, demo Streamlit, dan struktur folder
+- ✅ Demo Streamlit (`app.py`, `.streamlit/config.toml`) dengan checkpoint final dan disclaimer human-in-the-loop
+- ✅ `EAS_Laporan_Proyek_ML_LMOP.md` dan `EAS_Laporan_Proyek_ML_LMOP.pdf`
 - ✅ Struktur folder terorganisir
-- ✅ `.gitignore` (dataset besar, model weights, dan cache tidak di-upload)
+- ✅ `.gitignore` (dataset besar, model weights, dan cache tidak di-upload; `split_manifest.json` tetap di-commit)
+
+**Demo Streamlit:** `app.py` menyediakan antarmuka dua panel (input/hasil) dengan tiga contoh, slider threshold, progress bar probabilitas, dan expander teks setelah preprocessing. Jalankan dengan `streamlit run app.py` setelah mengaktifkan environment proyek.
+
+![Demo Streamlit](docs/figures/fig14_demo_streamlit.png)
 
 **Struktur folder:**
 
@@ -1320,7 +1330,9 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 id-gov-hatespeech-classification/
 ├── data/
 │   ├── raw/                     # data.csv, new_kamusalay.csv, abusive.csv (tidak di-commit)
-│   └── processed/               # train.csv, val.csv, test.csv, split_manifest.json (tidak di-commit)
+│   └── processed/               # train/val/test.csv (tidak di-commit) + split_manifest.json (di-commit)
+├── .streamlit/
+│   └── config.toml              # Tema demo Streamlit
 ├── notebooks/
 │   ├── 01_learning_problem_eda.ipynb
 │   ├── 02_data_preparation.ipynb
@@ -1332,10 +1344,17 @@ id-gov-hatespeech-classification/
 │   └── 05_tuning_indobert_dl.ipynb
 ├── src/
 │   ├── check_data_preparation.py
+│   ├── download_data.py
+│   ├── text_preprocessing.py
+│   ├── predict.py
 │   ├── evaluate_classical_test.py
 │   ├── evaluate_indobert_test.py
+│   ├── evaluate_indobert_validation.py
+│   ├── evaluate_indobert_final_test.py
+│   ├── train_indobert_10epoch_retrain.py
 │   ├── build_eda_extra_figure.py
 │   ├── build_final_report_artifacts.py
+│   ├── build_report_pdf.py
 │   ├── subgroup_audit.py
 │   └── measure_indobert_inference.py
 ├── models/                      # checkpoint IndoBERT (tidak di-commit)
@@ -1344,8 +1363,17 @@ id-gov-hatespeech-classification/
 │   ├── figures/                 # gambar laporan
 │   ├── bab4-bab5-data-preparation.md
 │   ├── bab6-model-design.md
-│   └── bab6-tuning-and-dl-design.md
+│   ├── bab6-tuning-and-dl-design.md
+│   ├── panduan-evaluasi-final-indobert.md
+│   ├── checkpoint-3-indobert-assistance.md
+│   └── checklist-demo-streamlit.md
+├── app.py                       # Demo Streamlit
+├── run_demo.ps1                 # Launcher demo (venv proyek)
+├── implementation-plan-demo-streamlit.md
+├── EAS_Laporan_Proyek_ML_LMOP.md
+├── EAS_Laporan_Proyek_ML_LMOP.pdf
 ├── requirements.txt
+├── requirements-lock.txt
 └── README.md
 ```
 
@@ -1368,30 +1396,41 @@ torch==2.11.0+cu128
 transformers==5.26.0
 tokenizers==0.23.3
 accelerate==1.16.0
+huggingface-hub==2.5.0
+jupyterlab==4.6.6
+streamlit==1.68.0
 ```
 
-`requirements.txt` menggunakan batas versi minimum agar dapat dipasang pada lingkungan lain. Untuk reproduksi persis, gunakan versi di atas.
+`requirements.txt` menggunakan batas versi minimum agar dapat dipasang pada lingkungan lain. `requirements-lock.txt` mencatat versi utama lingkungan uji; untuk reproduksi persis, gunakan file lock tersebut. PDF laporan dapat dibangun ulang dengan `python src/build_report_pdf.py` (Chrome/Edge headless).
 
 ### 10.3 Reproducibility Checklist
 
 - [x] Random seed 42 ditetapkan pada NumPy, scikit-learn, XGBoost, PyTorch, dan split data.
-- [x] Notebook dapat dijalankan ulang dari awal sampai akhir (data mentah → preprocessing → modeling → evaluasi).
-- [x] Test set tidak dipakai saat training/tuning; dibaca untuk evaluasi historis 4 epoch dan evaluasi deskriptif run ulang setelah keputusan dibekukan (Bab 7.2.3.1), dengan caveat test reused.
-- [x] Versi library tercatat.
-- [x] Hash test set dicatat di `split_manifest.json`.
+- [x] Notebook 01–05 tersedia dan dijalankan pada lingkungan uji; output eksekusi terakhir disimpan di notebook. Output `03_model_design_dl` dan `05_tuning_indobert_dl` adalah run reproduksi; angka otoritatif ada di `results/`.
+- [x] Test set tidak dipakai saat training/tuning. Test dibaca dua kali untuk evaluasi (4 epoch dan 10 epoch deskriptif); item “test hanya dievaluasi sekali” tidak terpenuhi secara ketat dan dicatat di Bab 7.2.
+- [x] Versi library tercatat di `requirements-lock.txt` dan Bab 10.2.
+- [x] Dataset mentah dapat diunduh ulang via `src/download_data.py`; hash teks test dicatat di `data/processed/split_manifest.json` (di-commit).
 - [x] Artefak metrik validation dan test disimpan di `results/`.
 - [x] Model checkpoint disimpan lokal di `models/` dan tidak di-commit karena ukuran besar.
+- [x] Prototipe triase human-in-the-loop tersedia via `src/predict.py` (baseline TF-IDF + flag `needs_human_review`).
+- [x] Demo Streamlit tersedia via `app.py` dengan checkpoint final, tiga contoh, slider threshold, dan disclaimer human-in-the-loop.
+- [x] Laporan final tersedia dalam Markdown dan PDF (`EAS_Laporan_Proyek_ML_LMOP.pdf`).
 
 **Perintah reproduksi (ringkas):**
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows
-pip install -r requirements.txt
+pip install -r requirements-lock.txt
+python src/download_data.py
 jupyter lab                     # jalankan notebook 01 → 05 secara berurutan
+python src/check_data_preparation.py
 python src/evaluate_classical_test.py
 python src/evaluate_indobert_test.py
 python src/build_final_report_artifacts.py
+python src/build_report_pdf.py
+python src/predict.py "contoh teks yang akan diklasifikasi"
+streamlit run app.py
 ```
 
 `evaluate_indobert_test.py` membutuhkan GPU (disarankan ≥ 6 GB VRAM) dan akan mengunduh `indobenchmark/indobert-base-p1` dari Hugging Face. Pada CPU, script tetap berjalan tetapi jauh lebih lambat.

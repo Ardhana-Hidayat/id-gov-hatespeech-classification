@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "sumber": "data/raw/data.csv",
+  "baris_mentah": 13169,
+  "dibuang_label_konflik": 28,
+  "dibuang_duplikat": 126,
+  "split": {
+    "train": 9105,
+    "val": 1951,
+    "test": 1952
+  },
+  "sha256_teks_test": "def612780eaea633c73575375dcf828330a95a01b9d2146d279b26add209b06e"
+}

@@ -1,5 +1,7 @@
 # PROJECT CONTEXT & METHODOLOGY SPECIFICATION (`CONTEXT.md`)
 
+> **Catatan status dokumen.** Dokumen ini adalah spesifikasi metodologis awal. Nama notebook, konfigurasi SVD, dan jumlah epoch di bagian tertentu sudah disuperseded oleh implementasi final. Sumber angka dan keputusan final adalah [`EAS_Laporan_Proyek_ML_LMOP.md`](./EAS_Laporan_Proyek_ML_LMOP.md), `README.md`, dan artefak di `results/`.
+
 Dokumen ini merupakan acuan teknis dan metodologis utama (*Single Source of Truth*) untuk proyek **Analisis Klasifikasi Ujaran Kebencian pada Informasi Pemerintahan Indonesia di Media Sosial Menggunakan Machine Learning dan Deep Learning**. Seluruh penulisan kode, *notebook* eksperimen, dan laporan wajib mematuhi batasan di dalam dokumen ini.
 
 ---
