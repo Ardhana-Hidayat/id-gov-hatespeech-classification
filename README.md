@@ -1,5 +1,7 @@
 # Analisis Klasifikasi Ujaran Kebencian pada Informasi Pemerintahan Indonesia di Media Sosial Menggunakan Machine Learning dan Deep Learning
 
+**Demo aplikasi:** https://id-gov-hatespeech.streamlit.app/
+
 ![SDG 16](https://img.shields.io/badge/UN_SDG-16.10_Peace,_Justice_&_Strong_Institutions-00689D?style=for-the-badge)
 ![Task](https://img.shields.io/badge/Task-Indonesian_NLP_Text_Classification-blue?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Final_Report-success?style=for-the-badge)

@@ -19,6 +19,7 @@ Analisis Klasifikasi Ujaran Kebencian pada Informasi Pemerintahan Indonesia di M
 **Dosen Pengampu:** Gus Nanang Syaifuddin, S.Kom., M.Kom.  
 **Tahun Akademik:** 2026/2027 — Semester Ganjil  
 **Link GitHub Repository:** https://github.com/Ardhana-Hidayat/id-gov-hatespeech-classification  
+**Link Demo Aplikasi (Streamlit):** https://id-gov-hatespeech.streamlit.app/  
 **Link Video Pembahasan:** *(tautan YouTube/Drive disertakan bersama berkas pengumpulan)*  
 **SDG yang Dipilih:** SDG 16 — Perdamaian, Keadilan, dan Kelembagaan yang Tangguh (*Peace, Justice and Strong Institutions*)  
 **Target SDG yang Relevan:** Target 16.10 — menjamin akses publik terhadap informasi dan melindungi kebebasan mendasar; Target 16.7 — memastikan pengambilan keputusan yang responsif, inklusif, partisipatif, dan representatif.
