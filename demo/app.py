@@ -1,4 +1,4 @@
-"""Demo Streamlit Ã¢â‚¬â€ Klasifikasi Ujaran Kebencian (IndoBERT fine-tuning).
+"""Demo Streamlit Ã¢â‚¬— Klasifikasi Ujaran Kebencian (IndoBERT fine-tuning).
 
 Model final: checkpoint retrain 10 epoch, lr 2e-5, best epoch 8.
 Preprocessing meniru persis notebook 02_data_preparation.ipynb
@@ -111,10 +111,10 @@ EXAMPLES = {
 
 def main() -> None:
     st.set_page_config(page_title="Demo Klasifikasi Ujaran Kebencian", page_icon="Ã°Å¸â€ºÂ¡Ã¯Â¸Â")
-    st.title("Klasifikasi Ujaran Kebencian Ã¢â‚¬â€ IndoBERT")
+    st.title("Klasifikasi Ujaran Kebencian Ã¢â‚¬— IndoBERT")
     st.caption(
         "Demo proyek EAS Data Science: deteksi ujaran kebencian pada informasi "
-        "pemerintahan Indonesia. Sistem bersifat human-in-the-loop Ã¢â‚¬â€ hasil model "
+        "pemerintahan Indonesia. Sistem bersifat human-in-the-loop Ã¢â‚¬— hasil model "
         "adalah bahan pertimbangan moderator, bukan penghapus otomatis."
     )
 
@@ -123,8 +123,8 @@ def main() -> None:
         st.markdown(
             "- **Arsitektur:** IndoBERT (`indobenchmark/indobert-base-p1`)\n"
             "- **Checkpoint:** retrain 10 epoch, lr 2e-5, best epoch 8\n"
-            "- **Validation @0,50:** Macro F1 0,8736 Ã‚Â· Precision HS 0,8835\n"
-            "- **Test @0,50:** Macro F1 0,8703 Ã‚Â· Precision HS 0,8737 Ã‚Â· Recall HS 0,8218\n"
+            "- **Validation @0,50:** Macro F1 0,8736 Ã‚· Precision HS 0,8835\n"
+            "- **Test @0,50:** Macro F1 0,8703 Ã‚· Precision HS 0,8737 Ã‚· Recall HS 0,8218\n"
         )
         threshold = st.slider(
             "Threshold keputusan (prob. HS)",
@@ -147,9 +147,9 @@ def main() -> None:
         is_hs = prob_hs >= threshold
 
         if is_hs:
-            st.error(f"Terindikasi UJARAN KEBENCIAN Ã¢â‚¬â€ probabilitas HS {prob_hs:.1%}")
+            st.error(f"Terindikasi UJARAN KEBENCIAN Ã¢â‚¬— probabilitas HS {prob_hs:.1%}")
         else:
-            st.success(f"Tidak terindikasi ujaran kebencian Ã¢â‚¬â€ probabilitas HS {prob_hs:.1%}")
+            st.success(f"Tidak terindikasi ujaran kebencian Ã¢â‚¬— probabilitas HS {prob_hs:.1%}")
         st.progress(prob_hs, text=f"Probabilitas HS: {prob_hs:.4f} (threshold {threshold:.2f})")
         with st.expander("Teks setelah preprocessing (yang dilihat model)"):
             st.code(cleaned or "(kosong setelah cleaning)")
