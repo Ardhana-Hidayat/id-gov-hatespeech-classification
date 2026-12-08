@@ -1234,7 +1234,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | ROC-AUC test | ≥ 0.88 | **Tercapai** untuk ketiga model historis (0.9095–0.9420); run ulang 10 epoch 0.9397 pada evaluasi deskriptif |
 | Precision HS | ≥ 0.85 | **Tercapai pada test historis run 4 epoch**: IndoBERT 0.8552 (threshold 0.50). Checkpoint final run ulang 10 epoch: precision validation 0.8835 (threshold 0.50) dan 0.8509 (threshold final 0.00184268); evaluasi test deskriptif 0.8737 (threshold 0.50) dan 0.8483 (threshold final), sedikit di bawah target pada operating point threshold validation |
 | Perbandingan tiga model | Metrik, waktu, error analysis | **Tercapai** (Bab 7.2–7.4) |
-| Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe CLI** (`src/predict.py`: probabilitas HS + flag `needs_human_review`); belum siap produksi |
+| Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe CLI dan demo Streamlit** (`src/predict.py`, `app.py`: probabilitas HS + flag `needs_human_review`); belum siap produksi |
 
 ### 8.2 Key Insights
 
@@ -1314,10 +1314,15 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 - ✅ Notebook Jupyter dengan hasil running (`notebooks/01`–`05`; status eksekusi terakhir dicatat di README)
 - ✅ Script Python modular (`src/check_data_preparation.py`, `src/download_data.py`, `src/text_preprocessing.py`, `src/predict.py`, `src/evaluate_classical_test.py`, `src/evaluate_indobert_test.py`, `src/evaluate_indobert_validation.py`, `src/evaluate_indobert_final_test.py`, `src/train_indobert_10epoch_retrain.py`, `src/build_final_report_artifacts.py`, `src/build_report_pdf.py`, `src/subgroup_audit.py`, `src/measure_indobert_inference.py`)
 - ✅ `requirements.txt` (rentang versi) dan `requirements-lock.txt` (versi lingkungan uji)
-- ✅ `README.md` informatif dengan quickstart, cara unduh data, dan struktur folder
+- ✅ `README.md` informatif dengan quickstart, cara unduh data, demo Streamlit, dan struktur folder
+- ✅ Demo Streamlit (`app.py`, `.streamlit/config.toml`) dengan checkpoint final dan disclaimer human-in-the-loop
 - ✅ `EAS_Laporan_Proyek_ML_LMOP.md` dan `EAS_Laporan_Proyek_ML_LMOP.pdf`
 - ✅ Struktur folder terorganisir
 - ✅ `.gitignore` (dataset besar, model weights, dan cache tidak di-upload; `split_manifest.json` tetap di-commit)
+
+**Demo Streamlit:** `app.py` menyediakan antarmuka dua panel (input/hasil) dengan tiga contoh, slider threshold, progress bar probabilitas, dan expander teks setelah preprocessing. Jalankan dengan `streamlit run app.py` setelah mengaktifkan environment proyek.
+
+![Demo Streamlit](docs/figures/fig14_demo_streamlit.png)
 
 **Struktur folder:**
 
@@ -1326,6 +1331,8 @@ id-gov-hatespeech-classification/
 ├── data/
 │   ├── raw/                     # data.csv, new_kamusalay.csv, abusive.csv (tidak di-commit)
 │   └── processed/               # train/val/test.csv (tidak di-commit) + split_manifest.json (di-commit)
+├── .streamlit/
+│   └── config.toml              # Tema demo Streamlit
 ├── notebooks/
 │   ├── 01_learning_problem_eda.ipynb
 │   ├── 02_data_preparation.ipynb
@@ -1358,7 +1365,11 @@ id-gov-hatespeech-classification/
 │   ├── bab6-model-design.md
 │   ├── bab6-tuning-and-dl-design.md
 │   ├── panduan-evaluasi-final-indobert.md
-│   └── checkpoint-3-indobert-assistance.md
+│   ├── checkpoint-3-indobert-assistance.md
+│   └── checklist-demo-streamlit.md
+├── app.py                       # Demo Streamlit
+├── run_demo.ps1                 # Launcher demo (venv proyek)
+├── implementation-plan-demo-streamlit.md
 ├── EAS_Laporan_Proyek_ML_LMOP.md
 ├── EAS_Laporan_Proyek_ML_LMOP.pdf
 ├── requirements.txt
@@ -1387,6 +1398,7 @@ tokenizers==0.23.3
 accelerate==1.16.0
 huggingface-hub==2.5.0
 jupyterlab==4.6.6
+streamlit==1.68.0
 ```
 
 `requirements.txt` menggunakan batas versi minimum agar dapat dipasang pada lingkungan lain. `requirements-lock.txt` mencatat versi utama lingkungan uji; untuk reproduksi persis, gunakan file lock tersebut. PDF laporan dapat dibangun ulang dengan `python src/build_report_pdf.py` (Chrome/Edge headless).
@@ -1401,6 +1413,7 @@ jupyterlab==4.6.6
 - [x] Artefak metrik validation dan test disimpan di `results/`.
 - [x] Model checkpoint disimpan lokal di `models/` dan tidak di-commit karena ukuran besar.
 - [x] Prototipe triase human-in-the-loop tersedia via `src/predict.py` (baseline TF-IDF + flag `needs_human_review`).
+- [x] Demo Streamlit tersedia via `app.py` dengan checkpoint final, tiga contoh, slider threshold, dan disclaimer human-in-the-loop.
 - [x] Laporan final tersedia dalam Markdown dan PDF (`EAS_Laporan_Proyek_ML_LMOP.pdf`).
 
 **Perintah reproduksi (ringkas):**
@@ -1417,6 +1430,7 @@ python src/evaluate_indobert_test.py
 python src/build_final_report_artifacts.py
 python src/build_report_pdf.py
 python src/predict.py "contoh teks yang akan diklasifikasi"
+streamlit run app.py
 ```
 
 `evaluate_indobert_test.py` membutuhkan GPU (disarankan ≥ 6 GB VRAM) dan akan mengunduh `indobenchmark/indobert-base-p1` dari Hugging Face. Pada CPU, script tetap berjalan tetapi jauh lebih lambat.

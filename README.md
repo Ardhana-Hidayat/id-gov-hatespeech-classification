@@ -142,9 +142,30 @@ python src/predict.py --json "Kritik kebijakan pendidikan harus disampaikan deng
 ```
 Model baseline dilatih ulang dari `data/processed/train.csv` (±1 detik). Output menyertakan probabilitas HS dan flag `needs_human_review`; sistem ini adalah alat bantu triase, **bukan penghapus konten otomatis**.
 
+### 6. Jalankan demo Streamlit
+Demo UI ada di `app.py`; logika inferensi tetap memakai checkpoint `models/indobert_10epoch_retrain.pt`, preprocessing `text_clean_contextual`, dan threshold default 0,50.
+
+```powershell
+# opsional: arahkan cache Hugging Face ke D: jika C: sempit
+$env:HF_HOME="D:\hf-cache"
+
+.\.venv\Scripts\python.exe -m streamlit run app.py
+
+# alternatif satu perintah (PowerShell)
+.\run_demo.ps1
+```
+
+Buka `http://localhost:8501`. Demo menyediakan tiga chip contoh (netral, kritik kebijakan, kebencian), slider ambang keputusan, progress bar probabilitas, dan expander teks setelah preprocessing. Tema ada di `.streamlit/config.toml`; `streamlit>=1.37,<2` sudah dicantumkan di `requirements.txt`.
+
+> Gunakan environment proyek (`.venv`) karena global `py -3.14` belum tentu memiliki `torch`/`transformers`. Jika memakai `py -3.14 -m streamlit run app.py`, pastikan seluruh dependensi demo terpasang di environment tersebut.
+
+![Demo Streamlit](docs/figures/fig14_demo_streamlit.png)
+
+Hasil verifikasi checklist demo ada di [`docs/checklist-demo-streamlit.md`](docs/checklist-demo-streamlit.md).
+
 ---
 
-### 6. Status eksekusi notebook
+### 7. Status eksekusi notebook
 
 | Notebook | Output | Catatan |
 | :--- | :---: | :--- |
@@ -165,6 +186,8 @@ Model baseline dilatih ulang dari `data/processed/train.csv` (±1 detik). Output
 ├── data/
 │   ├── raw/                           # data.csv, new_kamusalay.csv, abusive.csv (tidak di-commit)
 │   └── processed/                     # train.csv, val.csv, test.csv, split_manifest.json
+├── .streamlit/
+│   └── config.toml                    # Tema demo Streamlit
 ├── docs/
 │   ├── pengajuan-ide.md               # Deliverable 1: Formulir Lampiran B
 │   ├── learning-problem.md            # Deliverable 2: Proposal Bab 1 - Bab 3
@@ -173,8 +196,9 @@ Model baseline dilatih ulang dari `data/processed/train.csv` (±1 detik). Output
 │   ├── bab6-tuning-and-dl-design.md   # Bab 6: tuning & desain DL
 │   ├── panduan-evaluasi-final-indobert.md
 │   ├── checkpoint-3-indobert-assistance.md
+│   ├── checklist-demo-streamlit.md
 │   ├── implementation-plan-*.md       # Rencana kerja internal
-│   └── figures/                       # EDA, tuning, confusion matrix, training history
+│   └── figures/                       # EDA, tuning, confusion matrix, training history, demo
 ├── notebooks/
 │   ├── 01_learning_problem_eda.ipynb
 │   ├── 02_data_preparation.ipynb
@@ -197,7 +221,11 @@ Model baseline dilatih ulang dari `data/processed/train.csv` (±1 detik). Output
 │   ├── train_indobert_10epoch_retrain.py
 │   ├── subgroup_audit.py
 │   ├── measure_indobert_inference.py
-│   └── build_final_report_artifacts.py
+│   ├── build_final_report_artifacts.py
+│   └── build_report_pdf.py
+├── app.py                             # Demo Streamlit
+├── run_demo.ps1                       # Launcher demo (venv proyek)
+├── implementation-plan-demo-streamlit.md
 ├── EAS_Laporan_Proyek_ML_LMOP.md      # Laporan akhir EAS (L-M-O-P)
 ├── .gitignore
 ├── requirements.txt

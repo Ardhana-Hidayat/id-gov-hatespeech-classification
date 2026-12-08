@@ -26,3 +26,4 @@ nbformat==5.11.1
 ipykernel==7.4.0
 kagglehub==1.0.3
 Markdown==3.11.4
+streamlit==1.68.0
