@@ -158,7 +158,7 @@ dengan $\Omega(\theta)$ adalah penalti kompleksitas (L2 untuk Logistic Regressio
 - ✅ Plot loss dan metrik aktual kedua kandidat run awal 10 epoch tersedia di `docs/figures/fig10_indobert_10epoch_loss.png` dan `docs/figures/fig11_indobert_10epoch_metrics.png`. Plot run ulang final tersedia di `docs/figures/fig12_indobert_10epoch_retrain_loss.png` dan `docs/figures/fig13_indobert_10epoch_retrain_metrics.png`.
 - ✅ Threshold final sudah dihitung dari validation saja menggunakan checkpoint run ulang: threshold `0,00184268`, Precision HS `0,8509`, Recall HS `0,8519`, Macro F1 `0,8713`; `target_met: true`, `test_set_used: false`. Artefak: `results/indobert_10epoch_threshold_validation.json`.
 - ✅ Evaluasi test deskriptif checkpoint final run ulang selesai dijalankan satu kali pada 6 Desember 2026 memakai `src/evaluate_indobert_final_test.py`: 1.952 sampel, `device: cuda`, hash checkpoint `3f5fad44...047fc0`, waktu inferensi 17,71 detik. Hasil tersimpan di `results/indobert_10epoch_retrain_test_metrics.json` dan dilaporkan terpisah di Bab 7.2.3.1.
-- ⏳ Asistensi Checkpoint 3 belum dikonfirmasi terlaksana; bahan diskusi dan hasil test aktual tersedia pada `docs/checkpoint-3-indobert-assistance.md`.
+- ⏳ Asistensi Checkpoint 3 belum dikonfirmasi terlaksana; bahan diskusi dan hasil test aktual tersedia pada `docs/archive/checkpoint-3-indobert-assistance.md`.
 
 > Catatan status: metrik test di bagian utama Bab 7.2.3 dan tabel perbandingan Bab 7.3 tetap berasal dari model run historis 4 epoch. Checkpoint final run ulang 10 epoch memiliki evaluasi test deskriptif tersendiri di Bab 7.2.3.1; angka tersebut tidak boleh digabungkan ke tabel perbandingan seolah-olah merupakan eksperimen holdout independen, karena test yang sama telah dipakai untuk run historis 4 epoch. Checkpoint run awal 10 epoch tidak tersedia, sehingga run ulang dipakai untuk evaluasi threshold final. Asistensi Checkpoint 3 masih menunggu penyelesaian.
 
@@ -1235,7 +1235,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | ROC-AUC test | ≥ 0.88 | **Tercapai** untuk ketiga model historis (0.9095–0.9420); run ulang 10 epoch 0.9397 pada evaluasi deskriptif |
 | Precision HS | ≥ 0.85 | **Tercapai pada test historis run 4 epoch**: IndoBERT 0.8552 (threshold 0.50). Checkpoint final run ulang 10 epoch: precision validation 0.8835 (threshold 0.50) dan 0.8509 (threshold final 0.00184268); evaluasi test deskriptif 0.8737 (threshold 0.50) dan 0.8483 (threshold final), sedikit di bawah target pada operating point threshold validation |
 | Perbandingan tiga model | Metrik, waktu, error analysis | **Tercapai** (Bab 7.2–7.4) |
-| Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe CLI dan demo Streamlit** (`src/predict.py`, `app.py`: probabilitas HS + flag `needs_human_review`); belum siap produksi |
+| Kontribusi SDG 16 | Prototipe human-in-the-loop | **Tercapai sebagai prototipe CLI dan demo Streamlit** (`src/predict.py`, `demo/app.py`: probabilitas HS + flag `needs_human_review`); belum siap produksi |
 
 ### 8.2 Key Insights
 
@@ -1313,15 +1313,15 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 **Isi repository:**
 
 - ✅ Notebook Jupyter dengan hasil running (`notebooks/01`–`05`; status eksekusi terakhir dicatat di README)
-- ✅ Script Python modular (`src/check_data_preparation.py`, `src/download_data.py`, `src/text_preprocessing.py`, `src/predict.py`, `src/evaluate_classical_test.py`, `src/evaluate_indobert_test.py`, `src/evaluate_indobert_validation.py`, `src/evaluate_indobert_final_test.py`, `src/train_indobert_10epoch_retrain.py`, `src/build_final_report_artifacts.py`, `src/build_report_pdf.py`, `src/subgroup_audit.py`, `src/measure_indobert_inference.py`)
+- ✅ Script Python modular (`src/check_data_preparation.py`, `src/download_data.py`, `src/text_preprocessing.py`, `src/predict.py`, `src/evaluate_classical_test.py`, `src/archive/evaluate_indobert_test.py`, `src/evaluate_indobert_validation.py`, `src/evaluate_indobert_final_test.py`, `src/train_indobert_10epoch_retrain.py`, `src/build_final_report_artifacts.py`, `src/build_report_pdf.py`, `src/subgroup_audit.py`, `src/measure_indobert_inference.py`)
 - ✅ `requirements.txt` (rentang versi) dan `requirements-lock.txt` (versi lingkungan uji)
 - ✅ `README.md` informatif dengan quickstart, cara unduh data, demo Streamlit, dan struktur folder
-- ✅ Demo Streamlit (`app.py`, `.streamlit/config.toml`) dengan checkpoint final dan disclaimer human-in-the-loop
+- ✅ Demo Streamlit (`demo/app.py`, `.streamlit/config.toml`) dengan checkpoint final dan disclaimer human-in-the-loop
 - ✅ `EAS_Laporan_Proyek_ML_LMOP.md` dan `EAS_Laporan_Proyek_ML_LMOP.pdf`
 - ✅ Struktur folder terorganisir
 - ✅ `.gitignore` (dataset besar, model weights, dan cache tidak di-upload; `split_manifest.json` tetap di-commit)
 
-**Demo Streamlit:** `app.py` menyediakan antarmuka dua panel (input/hasil) dengan tiga contoh, slider threshold, progress bar probabilitas, dan expander teks setelah preprocessing. Jalankan dengan `streamlit run app.py` setelah mengaktifkan environment proyek.
+**Demo Streamlit:** `demo/app.py` menyediakan antarmuka dua panel (input/hasil) dengan tiga contoh, slider threshold, progress bar probabilitas, dan expander teks setelah preprocessing. Jalankan dengan `streamlit run demo/app.py` setelah mengaktifkan environment proyek.
 
 ![Demo Streamlit](docs/figures/fig14_demo_streamlit.png)
 
@@ -1365,12 +1365,6 @@ id-gov-hatespeech-classification/
 │   ├── bab4-bab5-data-preparation.md
 │   ├── bab6-model-design.md
 │   ├── bab6-tuning-and-dl-design.md
-│   ├── panduan-evaluasi-final-indobert.md
-│   ├── checkpoint-3-indobert-assistance.md
-│   └── checklist-demo-streamlit.md
-├── app.py                       # Demo Streamlit
-├── run_demo.ps1                 # Launcher demo (venv proyek)
-├── implementation-plan-demo-streamlit.md
 ├── EAS_Laporan_Proyek_ML_LMOP.md
 ├── EAS_Laporan_Proyek_ML_LMOP.pdf
 ├── requirements.txt
@@ -1414,7 +1408,7 @@ streamlit==1.68.0
 - [x] Artefak metrik validation dan test disimpan di `results/`.
 - [x] Model checkpoint disimpan lokal di `models/` dan tidak di-commit karena ukuran besar.
 - [x] Prototipe triase human-in-the-loop tersedia via `src/predict.py` (baseline TF-IDF + flag `needs_human_review`).
-- [x] Demo Streamlit tersedia via `app.py` dengan checkpoint final, tiga contoh, slider threshold, dan disclaimer human-in-the-loop.
+- [x] Demo Streamlit tersedia via `demo/app.py` dengan checkpoint final, tiga contoh, slider threshold, dan disclaimer human-in-the-loop.
 - [x] Laporan final tersedia dalam Markdown dan PDF (`EAS_Laporan_Proyek_ML_LMOP.pdf`).
 
 **Perintah reproduksi (ringkas):**
@@ -1427,11 +1421,11 @@ python src/download_data.py
 jupyter lab                     # jalankan notebook 01 → 05 secara berurutan
 python src/check_data_preparation.py
 python src/evaluate_classical_test.py
-python src/evaluate_indobert_test.py
+python src/archive/evaluate_indobert_test.py
 python src/build_final_report_artifacts.py
 python src/build_report_pdf.py
 python src/predict.py "contoh teks yang akan diklasifikasi"
-streamlit run app.py
+streamlit run demo/app.py
 ```
 
 `evaluate_indobert_test.py` membutuhkan GPU (disarankan ≥ 6 GB VRAM) dan akan mengunduh `indobenchmark/indobert-base-p1` dari Hugging Face. Pada CPU, script tetap berjalan tetapi jauh lebih lambat.
