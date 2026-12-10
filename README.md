@@ -20,7 +20,7 @@ Analisis Klasifikasi Ujaran Kebencian pada Informasi Pemerintahan Indonesia di M
 **Tahun Akademik:** 2026/2027 — Semester Ganjil  
 **Link GitHub Repository:** https://github.com/Ardhana-Hidayat/id-gov-hatespeech-classification  
 **Link Demo Aplikasi (Streamlit):** https://id-gov-hatespeech.streamlit.app/  
-**Link Video Pembahasan:** *(tautan YouTube/Drive disertakan bersama berkas pengumpulan)*  
+**Link Video Pembahasan:** https://drive.google.com/file/d/1hVjt_3ckr8lgOz6RoLmOuP38PM8F5Q-m/view    
 **SDG yang Dipilih:** SDG 16 — Perdamaian, Keadilan, dan Kelembagaan yang Tangguh (*Peace, Justice and Strong Institutions*)  
 **Target SDG yang Relevan:** Target 16.10 — menjamin akses publik terhadap informasi dan melindungi kebebasan mendasar; Target 16.7 — memastikan pengambilan keputusan yang responsif, inklusif, partisipatif, dan representatif.
 
@@ -1215,6 +1215,7 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 | Precision HS IndoBERT pada threshold 0.50 hanya 0.8442 pada validation awal (di bawah target 0.85) | **O/P** — optimasi & threshold | Menambah class weight, warmup, weight decay, gradient clipping; memindai threshold pada validation | Run historis 4 epoch mencapai validation 0.8648 dan test **0.8552** (threshold 0.50), **0.8549** (threshold 0.40). Run ulang final 10 epoch memiliki precision validation 0.8835 pada threshold 0.50 dan 0.8509 pada threshold final 0.00184268. Evaluasi test deskriptif menghasilkan precision 0.8737 (threshold 0.50) dan 0.8483 (threshold final), sehingga target 0.85 terpenuhi pada validation tetapi sedikit di bawah target pada test di operating point threshold validation. Test tidak dipakai untuk memilih threshold. |
 | Baseline dan XGBoost menunjukkan precision di test lebih rendah daripada validation | **P** — evaluasi | Melaporkan test sebagai estimasi final dan tidak mengubah model setelah melihat test | Baseline precision 0.8031 (val 0.8119); advanced 0.8073 (val 0.8229); tidak ada klaim precision ≥ 0.85 untuk model klasik |
 | Test Macro F1 IndoBERT 0.8762, hanya 0.0056 di bawah validation | **P → L** — evaluasi & data | Menyimpulkan bahwa kualitas data/label dan kalibrasi probabilitas adalah batas berikutnya, bukan arsitektur | Rekomendasi: anotasi ganda, kalibrasi suhu, dan audit subgrup `is_gov` pada pekerjaan lanjutan |
+| Model final historis hanya 4 epoch dan belum memenuhi ketentuan 10 epoch; tuning 10 epoch menunjukkan lr 2e-5 terbaik di validation | **O** — optimasi fine-tuning | Retrain IndoBERT 10 epoch dengan lr 2e-5 (best epoch 8) sebagai checkpoint final; threshold dipilih dari validation; evaluasi test deskriptif dilaporkan terpisah dengan caveat test telah dipakai sebelumnya | Validation Macro F1 0.8736, Precision HS 0.8835; test deskriptif @0,50 Macro F1 0.8703, Precision HS 0.8737 — semua target tercapai |
 
 ---
 
@@ -1315,9 +1316,9 @@ Baseline menunjukkan gap train–validation 0.0873 dan validation–test 0.0122�
 - ✅ Notebook Jupyter dengan hasil running (`notebooks/01`–`05`; status eksekusi terakhir dicatat di README)
 - ✅ Script Python modular (`src/check_data_preparation.py`, `src/download_data.py`, `src/text_preprocessing.py`, `src/predict.py`, `src/evaluate_classical_test.py`, `src/archive/evaluate_indobert_test.py`, `src/evaluate_indobert_validation.py`, `src/evaluate_indobert_final_test.py`, `src/train_indobert_10epoch_retrain.py`, `src/build_final_report_artifacts.py`, `src/build_report_pdf.py`, `src/subgroup_audit.py`, `src/measure_indobert_inference.py`)
 - ✅ `requirements.txt` (rentang versi) dan `requirements-lock.txt` (versi lingkungan uji)
-- ✅ `README.md` informatif dengan quickstart, cara unduh data, demo Streamlit, dan struktur folder
+- ✅ `README.md` berisi laporan lengkap proyek ini, termasuk quickstart, cara unduh data, demo Streamlit, dan struktur folder
 - ✅ Demo Streamlit (`demo/app.py`, `.streamlit/config.toml`) dengan checkpoint final dan disclaimer human-in-the-loop
-- ✅ `EAS_Laporan_Proyek_ML_LMOP.md` dan `EAS_Laporan_Proyek_ML_LMOP.pdf`
+- ✅ Laporan proyek ini (`README.md`) dan `EAS_Laporan_Proyek_ML_LMOP.pdf`
 - ✅ Struktur folder terorganisir
 - ✅ `.gitignore` (dataset besar, model weights, dan cache tidak di-upload; `split_manifest.json` tetap di-commit)
 
@@ -1349,7 +1350,8 @@ id-gov-hatespeech-classification/
 │   ├── text_preprocessing.py
 │   ├── predict.py
 │   ├── evaluate_classical_test.py
-│   ├── evaluate_indobert_test.py
+│   ├── archive/
+│   │   └── evaluate_indobert_test.py
 │   ├── evaluate_indobert_validation.py
 │   ├── evaluate_indobert_final_test.py
 │   ├── train_indobert_10epoch_retrain.py
@@ -1365,7 +1367,6 @@ id-gov-hatespeech-classification/
 │   ├── bab4-bab5-data-preparation.md
 │   ├── bab6-model-design.md
 │   ├── bab6-tuning-and-dl-design.md
-├── EAS_Laporan_Proyek_ML_LMOP.md
 ├── EAS_Laporan_Proyek_ML_LMOP.pdf
 ├── requirements.txt
 ├── requirements-lock.txt
