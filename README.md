@@ -227,25 +227,25 @@ dengan $\Omega(\theta)$ adalah penalti kompleksitas (L2 untuk Logistic Regressio
 
 #### Visualisasi 1: Distribusi Kelas Target dan Proporsi HS pada Topik Pemerintahan
 
-![Distribusi kelas dan topik pemerintahan](docs/figures/fig1_eda_distribusi_dan_topik.png)
+![Distribusi kelas dan topik pemerintahan](docs/figures/fig01_eda_distribusi_dan_topik.png)
 
 **Insight:** Dari 13.008 data bersih, terdapat **7.511 Non-HS (57.7%)** dan **5.497 HS (42.3%)**. Baseline “selalu tebak kelas mayoritas” sudah mencapai akurasi 57.7%, sehingga accuracy saja tidak cukup; evaluasi harus menggunakan Macro F1 dan Precision/Recall kelas HS. Sebanyak **4.147 cuitan (31.9%)** memuat kata kunci pemerintahan/politik, dengan proporsi HS **57.7%**—jauh lebih tinggi daripada cuitan non-pemerintahan (**35.1%**). Ini menunjukkan bahwa wacana pemerintahan memang lebih “panas”, tetapi juga menandakan risiko model menganggap semua topik politik sebagai kebencian. Karena itu `is_gov` hanya dipakai untuk audit subgrup, bukan fitur model. Risiko ini diuji pada Bab 7.4; audit test set tidak menemukan penurunan precision pada `is_gov`.
 
 #### Visualisasi 2: Perbandingan Fitur Gaya Penulisan per Kelas
 
-![Perbandingan fitur gaya penulisan per kelas](docs/figures/fig2_eda_gaya_penulisan.png)
+![Perbandingan fitur gaya penulisan per kelas](docs/figures/fig02_eda_gaya_penulisan.png)
 
 **Insight:** Cuitan HS memiliki median `char_length` lebih pendek (94 vs 107.5 karakter) dan `caps_ratio` lebih tinggi (0.104 vs 0.073), sesuai dugaan bahwa ujaran kebencian sering berupa ejekan singkat dan bertempo emosional. Namun sebaran kedua kelas sangat tumpang tindih dan banyak nilai ekstrem, sehingga fitur gaya penulisan bukan penentu tunggal; ia harus digabung dengan fitur leksikal. `abusive_lexicon_count` juga tidak memisahkan kelas secara sempurna—banyak cuitan HS tidak memuat kata kasar eksplisit.
 
 #### Visualisasi 3: Kata Dominan per Kelas
 
-![Kata dominan per kelas](docs/figures/fig6_eda_kata_dominan.png)
+![Kata dominan per kelas](docs/figures/fig06_eda_kata_dominan.png)
 
 **Insight:** Kata yang dominan pada kelas HS banyak berasal dari kosakata polarisasi identitas dan politik: `jokowi`, `cebong`, `komunis`, `partai`, `cina`, `ahok`, `ganti`. Kelas Non-HS juga memuat kata politik (`presiden`, `jokowi`, `gubernur`), tetapi lebih banyak disertai kata diskusi seperti `indonesia`, `daerah`, `kristen`, dan `kepala`. Ini menegaskan bahwa konteks dan pasangan kata (bigram) lebih penting daripada kehadiran kata tunggal. Hanya **11.4%** token kelas HS yang berasal dari `abusive.csv` (Non-HS: 6.2%), sehingga deteksi tidak boleh bergantung pada daftar kata kasar saja.
 
 #### Visualisasi 4: Distribusi Panjang Teks per Kelas
 
-![Distribusi panjang teks per kelas](docs/figures/fig6b_eda_panjang_teks.png)
+![Distribusi panjang teks per kelas](docs/figures/fig06b_eda_panjang_teks.png)
 
 **Insight:** Distribusi panjang teks kedua kelas saling tumpang tindih dengan ekor kanan panjang. Cuitan HS cenderung lebih pendek, tetapi ada pula cuitan HS panjang berbentuk narasi. Karena itu penghapusan outlier panjang justru berisiko membuang sinyal; penanganan yang lebih tepat adalah pembatasan `max_length=128` pada tokenizer dan standardisasi fitur numerik.
 
@@ -859,7 +859,7 @@ for epoch in range(10):
 | 9 | 0.0033 | 1.1795 | 0.8702 | 0.8523 | 0.8471 |
 | 10 | 0.0011 | 1.1923 | 0.8710 | 0.8587 | 0.8410 |
 
-*Grafik historis 4 epoch tetap tersedia di `docs/figures/fig9_training_history_indobert.png`; grafik tersebut bukan visualisasi run 10 epoch. Riwayat di atas bersumber dari JSON run awal 10 epoch.*
+*Grafik historis 4 epoch tetap tersedia di `docs/figures/fig09_training_history_indobert.png`; grafik tersebut bukan visualisasi run 10 epoch. Riwayat di atas bersumber dari JSON run awal 10 epoch.*
 
 **Diagnosis run awal 10 epoch:**
 
@@ -984,7 +984,7 @@ Berbeda dari validation, threshold 0.55 **tidak** mencapai Precision HS ≥ 0.85
 
 **Feature Importance:**
 
-![Top 12 feature importance XGBoost](docs/figures/fig5_feature_importance_xgboost.png)
+![Top 12 feature importance XGBoost](docs/figures/fig05_feature_importance_xgboost.png)
 
 Fitur `abusive_lexicon_count` (peringkat 3), `user_mention_count` (peringkat 5), dan `char_length` (peringkat 8) masuk jajaran teratas. Namun, komponen SVD tetap mendominasi gain (93.78%), sehingga interpretasi kata-level tidak sekuat baseline.
 
@@ -1056,7 +1056,7 @@ Gap validation–test yang sangat kecil (≤ 0.0096) menunjukkan bahwa model tid
 
 Untuk run historis 4 epoch, dengan aturan “pilih recall tertinggi selama Precision HS validation ≥ 0.85”, threshold **0.40** terpilih. Pada test, threshold 0.40 menghasilkan **Macro F1 0.8779**, **Precision HS 0.8549**, **Recall HS 0.8642**, dan confusion matrix TN=1006, FP=121, FN=112, TP=713. Dibandingkan threshold 0.50, operating point ini menangkap **4 ujaran kebencian tambahan** dengan biaya **1 false positive tambahan**—trade-off yang masuk akal untuk prioritas recall. Namun, untuk perbandingan antar-model pada Bab 7.3, digunakan threshold default 0.50 agar ketiga model dinilai pada operating point yang sama.
 
-**Training History:** Plot `fig9_training_history_indobert.png` dan metrik test bagian ini merujuk pada run historis 4 epoch. Hasil validation run awal dan run ulang 10 epoch beserta diagnosisnya disajikan di Bab 6.3.6.
+**Training History:** Plot `fig09_training_history_indobert.png` dan metrik test bagian ini merujuk pada run historis 4 epoch. Hasil validation run awal dan run ulang 10 epoch beserta diagnosisnya disajikan di Bab 6.3.6.
 
 **Test Set Predictions (contoh):**
 
@@ -1154,11 +1154,11 @@ Dibandingkan threshold `0.50`, threshold validation menangkap **32 ujaran kebenc
 
 **Visualisasi Perbandingan:**
 
-![Perbandingan tiga model pada test set](docs/figures/fig7_perbandingan_test.png)
+![Perbandingan tiga model pada test set](docs/figures/fig07_perbandingan_test.png)
 
 **Confusion Matrix Ketiga Model (Test Set):**
 
-![Confusion matrix tiga model pada test set](docs/figures/fig8_confusion_matrix_test.png)
+![Confusion matrix tiga model pada test set](docs/figures/fig08_confusion_matrix_test.png)
 
 ### 7.4 Analisis Hasil
 
@@ -1454,7 +1454,7 @@ streamlit run demo/app.py
 | Problem formulation, latar belakang & referensi | L | 10% | Bab 2.1, 3.1–3.3, daftar pustaka |
 | Data understanding & preparation tanpa leakage | L | 10% | Bab 4–5; `split_manifest.json`; `assert` di notebook 02 |
 | Model design baseline & advanced + justifikasi | M | 15% | Bab 6.1–6.2; hypothesis space & inductive bias |
-| Model deep learning: arsitektur, training, plot loss/metric | M + O | 15% | Bab 6.3; `fig9_training_history_indobert.png`; notebook 05 |
+| Model deep learning: arsitektur, training, plot loss/metric | M + O | 15% | Bab 6.3; `fig09_training_history_indobert.png`; notebook 05 |
 | Optimization: tuning, regularisasi, perbandingan eksperimen | O | 10% | Bab 6.1.4, 6.2.4–6.2.5, 6.3.4–6.3.6 |
 | Evaluasi: metrik, perbandingan 3 model, error analysis, iterasi | P | 20% | Bab 7.1–7.5 |
 | Reproducibility: GitHub, README, requirements, struktur | — | 5% | Bab 10; repository publik |
